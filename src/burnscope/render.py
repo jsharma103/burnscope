@@ -70,6 +70,16 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
 .banner .lab { font-size:12px; text-transform:uppercase; letter-spacing:.8px; opacity:.8; display:block; }
 .foot { color:var(--muted); font-size:12px; margin-top:26px; border-top:1px solid var(--line); padding-top:12px; }
 .note { color:var(--muted); font-size:13px; }
+.rec { border-left:4px solid var(--line); padding:8px 0 8px 14px; margin:12px 0; }
+.rec:first-of-type { margin-top:0; }
+.rec-fix { border-left-color:#ef6c00; }
+.rec-ok { border-left-color:#1b7a3d; }
+.rec-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; }
+.rec-title { font-weight:650; font-size:15px; }
+.rec-fix .rec-title { color:#b35400; } .rec-ok .rec-title { color:#1b7a3d; }
+.rec-chip { font-size:12px; font-weight:600; padding:2px 9px; border-radius:20px;
+  background:#fff3e6; color:#b35400; }
+.rec-detail { color:var(--muted); font-size:13px; margin-top:3px; line-height:1.45; }
 """
 
 
@@ -167,6 +177,98 @@ def _load_analysis(out_dir: Path) -> dict:
     return build_analysis(load_trace(out_dir / "trace.jsonl"))
 
 
+def recommendations(a: dict) -> list[dict]:
+    """analysis dict -> list of concrete next steps. Pure; exposed for tests.
+
+    Each rec: {"id", "severity": "fix"|"ok", "title", "detail", "est_tokens": int}.
+
+    Thresholds are PRINCIPLED (set once, not reverse-engineered per run):
+      * repo_map fires when carry dominates a multi-turn session
+        (carry_pct >= 60 AND num_turns >= 8) — re-processing a big prefix many
+        times is the classic case a front-loaded repo map shrinks by cutting
+        wrong-path turns — OR when orientation alone is a meaningful slice of
+        all input (orientation_share >= 0.08), i.e. >=8% of every token paid was
+        spent exploring to localize the change.
+      * dedup_hook fires whenever ANY byte-identical re-read exists — a single
+        provably-redundant read is already pure waste worth a freshness-gated hook.
+      * if neither fires, the run has no structural waste flagged -> one "ok" item.
+    """
+    h = a["headline"]
+    carry_pct = h["carry_pct"]
+    num_turns = h["num_turns"]
+    level0 = a["level0_total"]
+    fp_orient = a["flamegraph"]["first_pass"]["categories"]["orientation"]["value"]
+    cy_orient = a["flamegraph"]["carry"]["categories"]["orientation"]["value"]
+    orientation_total = fp_orient + cy_orient
+    orientation_share = (orientation_total / level0) if level0 else 0.0
+    groups = a.get("redundant_groups", [])
+
+    recs: list[dict] = []
+
+    if (carry_pct >= 60 and num_turns >= 8) or orientation_share >= 0.08:
+        share_pct = orientation_share * 100
+        recs.append({
+            "id": "repo_map",
+            "severity": "fix",
+            "title": "Prepend a generated repo map",
+            "detail": (
+                f"Orientation (grep/glob/ls and other non-Read exploration) cost "
+                f"≈{_fmt(orientation_total)} tokens ({share_pct:.1f}% of all input), and "
+                f"with carry at {carry_pct}% across {num_turns} turns most of that got "
+                f"re-processed every turn. A compact repo map front-loads file structure so the "
+                f"agent localizes the change in fewer turns."
+            ),
+            "est_tokens": round(orientation_total),
+        })
+
+    if groups:
+        total_reads = sum(g["n_reads"] for g in groups)
+        est = round(sum(g["est_wasted"] for g in groups))
+        recs.append({
+            "id": "dedup_hook",
+            "severity": "fix",
+            "title": "Enable the byte-identical read-dedup hook",
+            "detail": (
+                f"{len(groups)} file(s) were re-read byte-identically ({total_reads} redundant "
+                f"reads), costing ≈{_fmt(est)} tokens. A PreToolUse dedup hook blocks a read "
+                f"only when the file's current bytes match one already in context — any edit "
+                f"changes the hash, so it never serves stale data."
+            ),
+            "est_tokens": est,
+        })
+
+    if not recs:
+        recs.append({
+            "id": "clean",
+            "severity": "ok",
+            "title": "No structural waste flagged",
+            "detail": (
+                "No structural waste flagged — first-pass work dominates and no "
+                "byte-identical re-reads were detected."
+            ),
+            "est_tokens": 0,
+        })
+
+    return recs
+
+
+def _recommendations_card(a: dict) -> str:
+    recs = recommendations(a)
+    rows = []
+    for r in recs:
+        sev = "rec-fix" if r["severity"] == "fix" else "rec-ok"
+        chip = ""
+        if r["est_tokens"] > 0:
+            chip = f'<span class="rec-chip">≈{_fmt(r["est_tokens"])} tokens recoverable</span>'
+        rows.append(
+            f'<div class="rec {sev}"><div class="rec-head">'
+            f'<span class="rec-title">{html.escape(r["title"])}</span>{chip}</div>'
+            f'<div class="rec-detail">{html.escape(r["detail"])}</div></div>'
+        )
+    return (f'<div class="card"><h2 style="margin-top:0">Recommendations</h2>'
+            f'{"".join(rows)}</div>')
+
+
 def compute_deltas(a: dict, b: dict) -> dict:
     """Baseline a -> fixed b deltas. Negative pct == reduction. Exposed for tests."""
     a0, b0 = a["level0_total"], b["level0_total"]
@@ -194,7 +296,8 @@ def render(out_dir: Path) -> Path:
     body = (f'<h1>Burnscope — {html.escape(mode)} run</h1>'
             f'<p class="sub">Token flamegraph for a Claude Agent SDK session. pprof for AI agents.</p>'
             f'{_stats_row(a)}<h2>Where the input tokens went</h2>{_flamegraph(a)}'
-            f'{_redundant_table(a)}<div class="foot">{html.escape(FOOTER)}</div>')
+            f'{_redundant_table(a)}{_recommendations_card(a)}'
+            f'<div class="foot">{html.escape(FOOTER)}</div>')
     out = out_dir / "flame.html"
     out.write_text(_doc(f"Burnscope — {mode}", body))
     print(f"[render] {mode}: {out}")
@@ -217,8 +320,8 @@ def compare(dir_a: Path, dir_b: Path, out_path: Path) -> Path:
     body = (f'<h1>Burnscope — before / after</h1>'
             f'<p class="sub">Same task, same repo. The two runs differ only by Burnscope\'s two '
             f'fixes (byte-identical read dedup + generated repo map).</p>{banner}'
-            f'<h2>{html.escape(a["meta"].get("mode","baseline"))} (before)</h2>{_stats_row(a)}{_flamegraph(a)}{_redundant_table(a)}'
-            f'<h2>{html.escape(b["meta"].get("mode","fixed"))} (after)</h2>{_stats_row(b)}{_flamegraph(b)}{_redundant_table(b)}'
+            f'<h2>{html.escape(a["meta"].get("mode","baseline"))} (before)</h2>{_stats_row(a)}{_flamegraph(a)}{_redundant_table(a)}{_recommendations_card(a)}'
+            f'<h2>{html.escape(b["meta"].get("mode","fixed"))} (after)</h2>{_stats_row(b)}{_flamegraph(b)}{_redundant_table(b)}{_recommendations_card(b)}'
             f'<div class="foot">{html.escape(FOOTER)}</div>')
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)

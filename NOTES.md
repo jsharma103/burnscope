@@ -320,3 +320,24 @@ fixtures) — most of the remaining build costs no API budget.
   extra (kept as a `[tool.uv] dev-dependencies` entry for local runs). `import`/`analyze`/`render`/
   `compare` now install and run without the SDK, enabling a lightweight
   `uvx --from <repo> burnscope import <session>` one-liner (no API spend, no SDK build).
+
+## 2026-06-12 — report: rules-based Recommendations block (diagnose → fix) ✓
+
+- New pure fn `render.recommendations(a)` (near `compute_deltas`, exposed for tests) maps an analysis
+  dict to concrete next steps: `repo_map` (fires when `carry_pct>=60 and num_turns>=8`, OR
+  `orientation_share>=0.08`) and `dedup_hook` (fires when any byte-identical re-read group exists),
+  each with a token estimate; falls back to a single `ok` rec when neither fires. Thresholds are
+  PRINCIPLED (set once, documented in a comment) — NOT reverse-engineered per run.
+- `_recommendations_card(a)` renders a `.card` reusing existing classes + a minimal `.rec*` block
+  added to STYLE (offline, no JS). Wired after the redundant table in `render()` and under BOTH the
+  before and after sections in `compare()`. All dynamic text `html.escape`d; numbers via `_fmt`.
+- 4 new render evals (synthetic dicts: high-orientation→repo_map, redundant→dedup_hook,
+  clean→single ok; committed baseline→has a fix). `uv run pytest` = 25 passed.
+- Golden HTML re-rendered from the COMMITTED `analysis.json` (deterministic, offline; data files
+  byte-unchanged). Diff is only the new `.rec*` CSS + the rec card — headline stats, flamegraph
+  widths/values, banner deltas (−41% / −47% / 14→9), and the redundant table are all unchanged.
+  Recs fired: baseline `repo_map` ≈23,261 tok; fixed `repo_map` ≈5,253 tok (no dedup_hook either
+  side — 0 byte-identical re-reads in the goldens). The fixed run trips the same repo_map rule
+  because carry is STRUCTURAL on this task; thresholds were NOT tuned to fake a cleaner "after".
+- report.png regenerated from report.html via headless Chrome (already installed) — now shows the
+  recommendations block.

@@ -40,6 +40,16 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
 .banner .lab { font-size:12px; text-transform:uppercase; letter-spacing:.8px; opacity:.8; display:block; }
 .foot { color:var(--muted); font-size:12px; margin-top:26px; border-top:1px solid var(--line); padding-top:12px; }
 .note { color:var(--muted); font-size:13px; }
+.rec { border-left:4px solid var(--line); padding:8px 0 8px 14px; margin:12px 0; }
+.rec:first-of-type { margin-top:0; }
+.rec-fix { border-left-color:#ef6c00; }
+.rec-ok { border-left-color:#1b7a3d; }
+.rec-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; }
+.rec-title { font-weight:650; font-size:15px; }
+.rec-fix .rec-title { color:#b35400; } .rec-ok .rec-title { color:#1b7a3d; }
+.rec-chip { font-size:12px; font-weight:600; padding:2px 9px; border-radius:20px;
+  background:#fff3e6; color:#b35400; }
+.rec-detail { color:var(--muted); font-size:13px; margin-top:3px; line-height:1.45; }
 </style>
 </head>
 <body>
@@ -65,7 +75,7 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
       <div class="row"><div class="seg c-task" style="width:5.713%" title="task + system: 18,908 tokens (5.7%)"></div><div class="seg c-orient" style="width:1.043%" title="orientation: 3,452 tokens (1.0%)"></div><div class="seg c-runiq" style="width:1.091%" title="reads (unique): 3,611 tokens (1.1%)"></div><div class="seg c-output" style="width:0.568%" title="agent output: 1,879 tokens (0.6%)"></div><div class="seg c-task" style="width:74.269%" title="task + system: 245,798 tokens (74.3%)">task + system · 74%</div><div class="seg c-orient" style="width:5.985%" title="orientation: 19,809 tokens (6.0%)"></div><div class="seg c-runiq" style="width:7.932%" title="reads (unique): 26,250 tokens (7.9%)">reads (unique) · 8%</div><div class="seg c-output" style="width:3.400%" title="agent output: 11,251 tokens (3.4%)"></div></div>
       <div class="legend"><span><i class="sw c-task"></i>task + system</span><span><i class="sw c-orient"></i>orientation</span><span><i class="sw c-runiq"></i>reads (unique)</span><span><i class="sw c-rdup"></i>reads (redundant)</span><span><i class="sw c-output"></i>agent output</span>
         <span><i class="sw fp"></i>first pass</span><span><i class="sw cy"></i>carry</span></div>
-    </div><div class="card note">No byte-identical re-reads detected in this run — the waste here is <b>carry</b> (context re-sent every turn) and <b>orientation</b> (exploring to localize the bug). Both shrink when the agent needs fewer turns.</div><h2>fixed (after)</h2><div class="card"><div class="stats">
+    </div><div class="card note">No byte-identical re-reads detected in this run — the waste here is <b>carry</b> (context re-sent every turn) and <b>orientation</b> (exploring to localize the bug). Both shrink when the agent needs fewer turns.</div><div class="card"><h2 style="margin-top:0">Recommendations</h2><div class="rec rec-fix"><div class="rec-head"><span class="rec-title">Prepend a generated repo map</span><span class="rec-chip">≈23,261 tokens recoverable</span></div><div class="rec-detail">Orientation (grep/glob/ls and other non-Read exploration) cost ≈23,261 tokens (7.0% of all input), and with carry at 91.6% across 14 turns most of that got re-processed every turn. A compact repo map front-loads file structure so the agent localizes the change in fewer turns.</div></div></div><h2>fixed (after)</h2><div class="card"><div class="stats">
       <div class="stat"><span class="n">193,793</span><span class="l">input tokens processed</span></div>
       <div class="stat"><span class="n">$0.0602</span><span class="l">cost (exact)</span></div>
       <div class="stat"><span class="n">9</span><span class="l">turns</span></div>
@@ -82,6 +92,6 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
       <div class="row"><div class="seg c-task" style="width:9.780%" title="task + system: 18,954 tokens (9.8%)">task + system · 10%</div><div class="seg c-orient" style="width:0.470%" title="orientation: 911 tokens (0.5%)"></div><div class="seg c-runiq" style="width:1.086%" title="reads (unique): 2,104 tokens (1.1%)"></div><div class="seg c-output" style="width:0.835%" title="agent output: 1,619 tokens (0.8%)"></div><div class="seg c-task" style="width:78.243%" title="task + system: 151,630 tokens (78.2%)">task + system · 78%</div><div class="seg c-orient" style="width:2.240%" title="orientation: 4,342 tokens (2.2%)"></div><div class="seg c-runiq" style="width:5.056%" title="reads (unique): 9,799 tokens (5.1%)"></div><div class="seg c-output" style="width:2.289%" title="agent output: 4,435 tokens (2.3%)"></div></div>
       <div class="legend"><span><i class="sw c-task"></i>task + system</span><span><i class="sw c-orient"></i>orientation</span><span><i class="sw c-runiq"></i>reads (unique)</span><span><i class="sw c-rdup"></i>reads (redundant)</span><span><i class="sw c-output"></i>agent output</span>
         <span><i class="sw fp"></i>first pass</span><span><i class="sw cy"></i>carry</span></div>
-    </div><div class="card note">No byte-identical re-reads detected in this run — the waste here is <b>carry</b> (context re-sent every turn) and <b>orientation</b> (exploring to localize the bug). Both shrink when the agent needs fewer turns.</div><div class="foot">Totals exact (API usage fields); attribution proportional (char-estimate, normalized to the exact total).</div>
+    </div><div class="card note">No byte-identical re-reads detected in this run — the waste here is <b>carry</b> (context re-sent every turn) and <b>orientation</b> (exploring to localize the bug). Both shrink when the agent needs fewer turns.</div><div class="card"><h2 style="margin-top:0">Recommendations</h2><div class="rec rec-fix"><div class="rec-head"><span class="rec-title">Prepend a generated repo map</span><span class="rec-chip">≈5,253 tokens recoverable</span></div><div class="rec-detail">Orientation (grep/glob/ls and other non-Read exploration) cost ≈5,253 tokens (2.7% of all input), and with carry at 87.8% across 9 turns most of that got re-processed every turn. A compact repo map front-loads file structure so the agent localizes the change in fewer turns.</div></div></div><div class="foot">Totals exact (API usage fields); attribution proportional (char-estimate, normalized to the exact total).</div>
 </body>
 </html>

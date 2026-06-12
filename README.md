@@ -60,7 +60,10 @@ render.py    analysis.json     ─► flame.html / report.html  (pure HTML/CSS, 
 downstream is harness-agnostic — it never imports the SDK. The flamegraph splits **input-side spend**
 into `first_pass` (each context item processed once) vs **`carry`** (the same items re-processed on
 every later turn — typically the majority of the bill), then into five categories: task+system,
-orientation, unique reads, **redundant reads**, agent output.
+orientation, unique reads, **redundant reads**, agent output. The report closes the loop with a
+rules-based **Recommendations** block that turns the flamegraph diagnosis into concrete next steps
+(prepend a repo map when orientation/carry dominates; enable the dedup hook when byte-identical
+re-reads exist), each with a token estimate.
 
 ### The two fixes
 

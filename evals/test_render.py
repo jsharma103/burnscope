@@ -9,9 +9,25 @@ import re
 from pathlib import Path
 
 from burnscope.analyze import build_analysis, load_trace
-from burnscope.render import CAT_ORDER, compare, compute_deltas, render
+from burnscope.render import CAT_ORDER, compare, compute_deltas, recommendations, render
 
 GOLDEN = Path(__file__).resolve().parents[1] / "out" / "golden" / "baseline"
+
+
+def _synthetic(orient_fp=0.0, orient_cy=0.0, level0=10000, carry_pct=10.0,
+               num_turns=3, redundant_groups=None):
+    """Minimal analysis dict shaped like build_analysis() output, for rec tests."""
+    def cats(orient):
+        return {c: {"value": (orient if c == "orientation" else 0.0)} for c in CAT_ORDER}
+    return {
+        "headline": {"carry_pct": carry_pct, "num_turns": num_turns},
+        "level0_total": level0,
+        "flamegraph": {
+            "first_pass": {"categories": cats(orient_fp)},
+            "carry": {"categories": cats(orient_cy)},
+        },
+        "redundant_groups": redundant_groups or [],
+    }
 
 
 def _analysis():
@@ -71,6 +87,44 @@ def test_stats_header_tolerates_null_cost_and_pytest(tmp_path):
     assert "$0.0000" not in html
     assert "pytest failing" not in html
     assert "http" not in html.lower()  # the n/a path stays offline too
+
+
+def test_recommendations_repo_map_fires_on_high_orientation_share():
+    # >=8% of all input was orientation -> repo_map fires (independent of carry/turns).
+    a = _synthetic(orient_fp=400.0, orient_cy=600.0, level0=10000,
+                   carry_pct=10.0, num_turns=2)
+    recs = {r["id"]: r for r in recommendations(a)}
+    assert "repo_map" in recs
+    assert recs["repo_map"]["severity"] == "fix"
+    assert recs["repo_map"]["est_tokens"] > 0  # == round(1000)
+
+
+def test_recommendations_dedup_hook_fires_on_redundant_groups():
+    groups = [{"path": "a.py", "n_reads": 2, "turns": [1, 3], "est_wasted": 1200.0},
+              {"path": "b.py", "n_reads": 3, "turns": [2, 4, 5], "est_wasted": 800.0}]
+    a = _synthetic(redundant_groups=groups)
+    recs = {r["id"]: r for r in recommendations(a)}
+    assert "dedup_hook" in recs
+    assert recs["dedup_hook"]["severity"] == "fix"
+    assert recs["dedup_hook"]["est_tokens"] == 2000  # round(1200 + 800)
+
+
+def test_recommendations_clean_run_yields_single_ok():
+    # low orientation share, no redundant groups, few turns -> exactly one "ok".
+    a = _synthetic(orient_fp=10.0, orient_cy=20.0, level0=10000,
+                   carry_pct=30.0, num_turns=3)
+    recs = recommendations(a)
+    assert len(recs) == 1
+    assert recs[0]["id"] == "clean"
+    assert recs[0]["severity"] == "ok"
+    assert recs[0]["est_tokens"] == 0
+
+
+def test_recommendations_baseline_has_a_fix():
+    # The committed baseline is wasteful by design (carry-dominated, 14 turns).
+    a = _analysis()
+    recs = recommendations(a)
+    assert any(r["severity"] == "fix" for r in recs)
 
 
 def test_compare_self_is_zero_delta(tmp_path):
