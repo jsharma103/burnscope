@@ -1,12 +1,14 @@
-"""Burnscope CLI — five commands, plain argparse, no third-party deps.
+"""Burnscope CLI — six commands, plain argparse, no third-party deps.
 
     burnscope run     --task tasks/fix_tests.md --repo demo_repo --out out/<name> [--fixes] [--model M]
+    burnscope import  <session_id_or_path> --out out/<name>   # profile an EXISTING transcript, no API spend
     burnscope analyze out/<name>            # trace.jsonl   -> analysis.json
     burnscope render  out/<name>            # analysis.json -> flame.html
     burnscope compare out/baseline out/fixed --out out/report.html
     burnscope demo                          # baseline -> fixed -> compare (the full story)
 
-`run` automatically chains analyze + render at the end. `demo` is the one-command full pipeline.
+`run` and `import` automatically chain analyze + render at the end. `demo` is the one-command
+full pipeline.
 """
 import argparse
 import sys
@@ -35,6 +37,18 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"[burnscope] capture done; downstream not yet implemented: {exc}")
         return 0
     print(f"[burnscope] run complete: {out_dir}")
+    return 0
+
+
+def cmd_import(args: argparse.Namespace) -> int:
+    from burnscope import analyze, capture, render
+
+    out_dir = Path(args.out)
+    capture.import_session(source=args.session, out_dir=out_dir)
+    # import chains analyze + render, exactly like run.
+    analyze.analyze(out_dir)
+    flame = render.render(out_dir)
+    print(f"[burnscope] import complete: {flame}")
     return 0
 
 
@@ -71,7 +85,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="burnscope",
         description="pprof for AI agents — token flamegraphs for Claude Agent SDK sessions.",
     )
-    sub = p.add_subparsers(dest="command", required=True, metavar="{run,analyze,render,compare,demo}")
+    sub = p.add_subparsers(dest="command", required=True,
+                           metavar="{run,import,analyze,render,compare,demo}")
 
     pr = sub.add_parser("run", help="Run an agent session on a task, then analyze + render it.")
     pr.add_argument("--task", required=True, help="Path to the task markdown file.")
@@ -80,6 +95,13 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--fixes", action="store_true", help="Attach the dedup hook + prepend the repo map.")
     pr.add_argument("--model", default=DEFAULT_MODEL, help=f"Demo-agent model (default: {DEFAULT_MODEL}).")
     pr.set_defaults(func=cmd_run)
+
+    pi = sub.add_parser("import",
+                        help="Profile an EXISTING Claude Code session transcript (no agent run, no API spend).")
+    pi.add_argument("session",
+                    help="Transcript .jsonl path, or a session id globbed under ~/.claude/projects.")
+    pi.add_argument("--out", required=True, help="Output dir for trace/analysis/render artifacts.")
+    pi.set_defaults(func=cmd_import)
 
     pa = sub.add_parser("analyze", help="trace.jsonl -> analysis.json")
     pa.add_argument("out_dir", help="A run output dir containing trace.jsonl.")

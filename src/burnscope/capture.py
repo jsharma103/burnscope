@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime
 from pathlib import Path
 
 from claude_agent_sdk import (
@@ -143,7 +144,7 @@ def run_session(task_text: str, repo_dir: Path, out_dir: Path, fixes: bool,
                   f"({repo_dir}); this run is INVALID (its fix landed outside the measured copy).")
 
         trace_path = out_dir / "trace.jsonl"
-        num_turns, usage_totals = _parse_transcript_to_trace(
+        num_turns, usage_totals = parse_transcript(
             transcript_path=transcript_dst,
             trace_path=trace_path,
             mode=mode,
@@ -151,7 +152,7 @@ def run_session(task_text: str, repo_dir: Path, out_dir: Path, fixes: bool,
             task_text=task_text,
             repo_name=repo_dir.name,
             hook_log=out_dir / "hook_log.jsonl",
-            result=result,
+            total_cost_usd=result.total_cost_usd,
             pytest_passed=pytest_passed,
             duration_s=duration_s,
         )
@@ -256,11 +257,15 @@ def _assistant_out_chars(blocks: list) -> int:
     return total
 
 
-def _parse_transcript_to_trace(transcript_path: Path, trace_path: Path, mode: str, model: str,
-                               task_text: str, repo_name: str, hook_log: Path,
-                               result: ResultMessage, pytest_passed: bool,
-                               duration_s: float) -> tuple[int, dict]:
-    """Parse the SDK transcript into the Appendix-A trace.jsonl. Returns (num_turns, usage_totals)."""
+def parse_transcript(transcript_path: Path, trace_path: Path, mode: str, model: str,
+                     task_text: str = "", repo_name: str = "", hook_log: Path | None = None,
+                     total_cost_usd: float | None = None, pytest_passed: bool | None = None,
+                     duration_s: float = 0.0) -> tuple[int, dict]:
+    """Parse an on-disk session transcript into the Appendix-A trace.jsonl.
+
+    Shared by the live `run` path (which passes the ResultMessage's cost + pytest ground truth)
+    and the offline `import` path (which has no run context, so cost/pytest stay None).
+    Returns (num_turns, usage_totals)."""
     entries = [json.loads(l) for l in transcript_path.read_text().splitlines() if l.strip()]
 
     # Pass 1: group assistant lines into turns by message.id (in first-appearance order).
@@ -337,7 +342,7 @@ def _parse_transcript_to_trace(transcript_path: Path, trace_path: Path, mode: st
                     })
 
         # hook decisions (fixed runs only) — copied through from the hook's own log
-        if hook_log.exists():
+        if hook_log is not None and hook_log.exists():
             for line in hook_log.read_text().splitlines():
                 if not line.strip():
                     continue
@@ -349,12 +354,107 @@ def _parse_transcript_to_trace(transcript_path: Path, trace_path: Path, mode: st
                 })
 
         emit({
-            "event": "result", "total_cost_usd": result.total_cost_usd, "num_turns": num_turns,
+            "event": "result", "total_cost_usd": total_cost_usd, "num_turns": num_turns,
             "pytest_passed": pytest_passed, "duration_s": round(duration_s, 2),
             "usage_totals": usage_totals,
         })
 
     return num_turns, usage_totals
+
+
+# --------------------------------------------------------------------------- import
+
+def _transcript_duration_s(entries: list[dict]) -> float:
+    """Wall-clock span between the first and last transcript timestamps (0.0 if absent)."""
+    stamps = []
+    for e in entries:
+        t = e.get("timestamp")
+        if isinstance(t, str):
+            try:
+                stamps.append(datetime.fromisoformat(t.replace("Z", "+00:00")))
+            except ValueError:
+                pass
+    return (max(stamps) - min(stamps)).total_seconds() if len(stamps) >= 2 else 0.0
+
+
+def import_session(source: str, out_dir: Path) -> dict:
+    """Profile an EXISTING Claude Code session transcript — no agent run, no API spend.
+
+    ``source`` is either a path to a transcript .jsonl, or a session id globbed under
+    ~/.claude/projects/*/<id>.jsonl (the same glob the run path uses). Writes
+    transcript.jsonl + trace.jsonl (mode "imported") + a minimal summary.json. Cost and
+    pytest outcome are not derivable from a transcript (its lines carry usage, not cost),
+    so both are null; usage totals stay exact.
+    """
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    src = Path(source)
+    if src.is_file():
+        transcript_src = src
+    else:
+        base = Path.home() / ".claude" / "projects"
+        hits = sorted(base.glob(f"*/{source}.jsonl"))
+        if not hits:
+            raise FileNotFoundError(
+                f"{source!r} is not an existing file and no transcript matches "
+                f"{base}/*/{source}.jsonl — pass a session id or a transcript path")
+        if len(hits) > 1:
+            listing = "\n  ".join(str(h) for h in hits)
+            raise ValueError(
+                f"session id {source!r} matches {len(hits)} transcripts — "
+                f"pass the exact path instead:\n  {listing}")
+        transcript_src = hits[0]
+
+    transcript_dst = out_dir / "transcript.jsonl"
+    if transcript_src.resolve() != transcript_dst.resolve():
+        shutil.copyfile(transcript_src, transcript_dst)
+
+    entries = [json.loads(l) for l in transcript_dst.read_text().splitlines() if l.strip()]
+    model = next((e["message"]["model"] for e in entries
+                  if e.get("type") == "assistant" and isinstance(e.get("message"), dict)
+                  and e["message"].get("model")), "unknown")
+    task_text = next((e["message"]["content"] for e in entries
+                      if e.get("type") == "user" and isinstance(e.get("message"), dict)
+                      and isinstance(e["message"].get("content"), str)), "")
+    repo_name = next((Path(e["cwd"]).name for e in entries if e.get("cwd")), "")
+    duration_s = _transcript_duration_s(entries)
+
+    trace_path = out_dir / "trace.jsonl"
+    num_turns, usage_totals = parse_transcript(
+        transcript_path=transcript_dst,
+        trace_path=trace_path,
+        mode="imported",
+        model=model,
+        task_text=task_text,
+        repo_name=repo_name,
+        hook_log=None,            # imports have no hook log
+        total_cost_usd=None,      # transcript lines carry usage, never cost
+        pytest_passed=None,       # no run -> no ground-truth outcome
+        duration_s=duration_s,
+    )
+
+    summary = {
+        "mode": "imported",
+        "model": model,
+        "source_transcript": str(transcript_src),
+        "pytest_passed": None,
+        "total_cost_usd": None,
+        "num_turns": num_turns,
+        "duration_s": round(duration_s, 2),
+        "usage_totals": usage_totals,
+    }
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+
+    errors = validate_trace(trace_path)
+    if errors:
+        raise ValueError("trace.jsonl failed validation:\n  " + "\n  ".join(errors))
+
+    total_input = (usage_totals["input_tokens"] + usage_totals["cache_read_input_tokens"]
+                   + usage_totals["cache_creation_input_tokens"])
+    print(f"[capture] imported: {num_turns} turns, model={model}, "
+          f"{total_input:,} input tokens -> {out_dir}")
+    return summary
 
 
 # ------------------------------------------------------------------- validator

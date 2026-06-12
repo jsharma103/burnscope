@@ -4,6 +4,7 @@
   (c) rendered HTML has zero http/https references (fully offline)
   (d) compare of a directory against itself shows 0% deltas
 """
+import json
 import re
 from pathlib import Path
 
@@ -54,6 +55,22 @@ def test_offline_no_http_references(tmp_path):
     # also the compare report
     rep = compare(GOLDEN, GOLDEN, tmp_path / "report.html")
     assert "http" not in rep.read_text().lower()
+
+
+def test_stats_header_tolerates_null_cost_and_pytest(tmp_path):
+    # Imported sessions have no cost / pytest outcome (not derivable from a transcript):
+    # the stats header must render "n/a", never a fake exact $0 or a failing badge.
+    a = _analysis()
+    a["headline"]["total_cost_usd"] = None
+    a["headline"]["pytest_passed"] = None
+    out_dir = tmp_path / "imported"
+    out_dir.mkdir()
+    (out_dir / "analysis.json").write_text(json.dumps(a))
+    html = render(out_dir).read_text()
+    assert "pytest n/a" in html and "n/a" in html
+    assert "$0.0000" not in html
+    assert "pytest failing" not in html
+    assert "http" not in html.lower()  # the n/a path stays offline too
 
 
 def test_compare_self_is_zero_delta(tmp_path):

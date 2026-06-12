@@ -304,3 +304,11 @@ fixtures) — most of the remaining build costs no API budget.
   all pure-local (no network imports in analyze/render/cli; outputs byte-identical re-run = deterministic).
   Zero http/https strings in flame.html ×2 + report.html. `uv run pytest` → 17 passed (analyze/hooks/render),
   render evals green against the NEW goldens.
+
+## post-S13 usability: import command ✓
+
+- `burnscope import <session_id_or_path> --out out/<name>` profiles any EXISTING Claude Code
+  transcript (file path or session-id glob, same glob as the run path) — no re-run, no API spend.
+- Refactor: `_parse_transcript_to_trace` → public `parse_transcript`; run path byte-identical
+  (eval-guarded: reparsing the golden transcript with run-path args reproduces the committed
+  trace.jsonl byte-for-byte). Cost/pytest aren't in transcripts → null; stats header renders "n/a".

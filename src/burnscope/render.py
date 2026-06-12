@@ -85,13 +85,20 @@ def _doc(title: str, body: str) -> str:
 
 def _stats_row(a: dict) -> str:
     h = a["headline"]
-    cost = h.get("total_cost_usd") or 0.0
-    badge = ('<span class="badge pass">pytest green</span>' if h.get("pytest_passed")
-             else '<span class="badge fail">pytest failing</span>')
+    cost = h.get("total_cost_usd")
+    # None-tolerant: imported sessions have no cost / pytest outcome -> "n/a", never a fake $0.
+    cost_str = "n/a" if cost is None else f"${cost:.4f}"
+    pp = h.get("pytest_passed")
+    if pp is None:
+        badge = '<span class="badge" style="background:#ececec;color:#555">pytest n/a</span>'
+    elif pp:
+        badge = '<span class="badge pass">pytest green</span>'
+    else:
+        badge = '<span class="badge fail">pytest failing</span>'
     dur = h.get("duration_s") or 0
     return f"""<div class="card"><div class="stats">
       <div class="stat"><span class="n">{_fmt(h['total_tokens_processed'])}</span><span class="l">input tokens processed</span></div>
-      <div class="stat"><span class="n">${cost:.4f}</span><span class="l">cost (exact)</span></div>
+      <div class="stat"><span class="n">{cost_str}</span><span class="l">cost (exact)</span></div>
       <div class="stat"><span class="n">{h['num_turns']}</span><span class="l">turns</span></div>
       <div class="stat"><span class="n">{_fmt(dur)}s</span><span class="l">duration</span></div>
       <div class="stat"><span class="n">{h['carry_pct']}%</span><span class="l">carry (re-sent)</span></div>

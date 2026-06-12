@@ -63,6 +63,19 @@ uv run burnscope run --task tasks/fix_tests.md --repo demo_repo --out out/baseli
 uv run burnscope run --task tasks/fix_tests.md --repo demo_repo --out out/fixed --fixes
 ```
 
+## Profile your own sessions
+
+Any Claude Code session you've already run can be profiled straight from its on-disk transcript —
+no re-run, no API spend:
+
+```bash
+uv run burnscope import <session-id> --out out/mysession    # globs ~/.claude/projects/*/<id>.jsonl
+uv run burnscope import path/to/transcript.jsonl --out out/mysession   # or pass the file directly
+```
+
+It writes trace.jsonl (mode `imported`), chains analyze + render, and prints the flame.html path.
+Usage totals stay exact; cost and pytest outcome aren't in a transcript, so they render as **n/a**.
+
 ## Methodology (the honest part)
 
 - **Totals are exact**, from API usage fields (`input_tokens` + `cache_read` + `cache_creation`).
