@@ -41,3 +41,24 @@ Append-only-ish log per PLAN.md. Newest step at the bottom.
   copy-to-tmp protects demo_repo regardless. Known behavior, accepted.
 - Baseline caching: cache_read/cache_creation tokens are nonzero by default (SDK caches). Our
   savings story is dedup + repo-map; we never claim "we enabled caching".
+
+## S1 — V2 (hook deny round-trip) ✓
+
+- Hook callback shape: `async def hook(input_data: dict, tool_use_id: str|None, context) -> dict`.
+  Register: `ClaudeAgentOptions(hooks={"PreToolUse": [HookMatcher(matcher="Read", hooks=[hook])]})`.
+- `input_data` (PreToolUseHookInput) keys: `session_id, transcript_path, cwd, permission_mode,
+  agent_id, agent_type, hook_event_name, tool_name, tool_input, tool_use_id`. Read args live in
+  `input_data["tool_input"]` → `{file_path, offset?, limit?}`.
+- **DENY shape (verified working, matches plan exactly):**
+  ```python
+  {"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                          "permissionDecision": "deny",        # allow|deny|ask|defer
+                          "permissionDecisionReason": "<text the model sees>"}}
+  ```
+- Round-trip proven: hook fired once; `ResultMessage.permission_denials` populated; model's final
+  text quoted our marker and said "instructed not to retry it... unable to show contents" and did
+  NOT leak the secret. The deny reason IS fed back to the model and it obeys.
+- **S9 caveat:** the model may pass an absolute or mangled `file_path` (test saw `/secret.txt`).
+  The dedup hook must resolve `file_path` against `input_data["cwd"]` when not absolute, hash the
+  file's CURRENT bytes, and ALLOW (record nothing) if the path is unreadable/missing.
+- V1 + V2 both green → all risky SDK plumbing de-risked. Proceeding to S2 scaffold.
