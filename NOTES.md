@@ -155,3 +155,17 @@ fixtures) — most of the remaining build costs no API budget.
   sum-to-exact-total. Fixtures in evals/synthetic/ (no_waste, redundant, changed_content, partial_reads).
 - Golden baseline analysis: 158,549 tokens, **88.6% carry**, 0% redundant; carry dominated by
   task_and_system (system+tools re-sent every turn). Fix lever = fewer turns -> less carry.
+
+## S8 — render.py ✓
+
+- Pure HTML/CSS stacked-bar flamegraph (percentage-width divs, hover title = exact tokens). No JS,
+  no SVG lib, no network refs (verified: 0 "http" occurrences). System font stack only.
+- 3 rows: L0 total / L1 first_pass|carry / L2 the 5 categories under each parent. Warm = waste
+  (carry/orientation/reads_redundant), cool = work. Stats header + pytest badge + redundant table
+  (graceful "no re-reads" note) + methodology footer on every page.
+- compare(): both stats+flamegraphs stacked + delta banner (token% / cost% / turns / both-green).
+  compute_deltas() factored out for tests (negative pct = reduction). compare-self = −0%.
+- 5 render evals green: L2==L1==total within 2%, no negative widths (analysis + rendered HTML),
+  no http refs, compare-self 0% delta. Golden baseline flame.html renders (5.8KB, offline).
+- TODO (S11/S13): eyeball the HTML in a browser during offline rehearsal — invariants pass but I
+  haven't visually confirmed it reads well on a projector yet.
