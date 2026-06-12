@@ -29,3 +29,8 @@ def is_positive_amount(value: float) -> bool:
 def make_order_id(seq: int) -> str:
     """Build a zero-padded order id such as ``ORD-00042`` from a sequence number."""
     return f"ORD-{seq:05d}"
+
+
+def make_receipt_id(order_id: str) -> str:
+    """Derive the receipt id for an order, e.g. ``ORD-00042`` -> ``RCP-00042``."""
+    return order_id.replace("ORD-", "RCP-", 1)

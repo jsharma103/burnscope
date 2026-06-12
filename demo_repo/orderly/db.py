@@ -6,22 +6,47 @@ package depends on, so they stay stable either way.
 """
 from typing import Optional
 
+from orderly.exceptions import NotFoundError
 from orderly.models import Order
 
-
-class NotFoundError(KeyError):
-    """Raised when a requested customer, product, or order does not exist."""
-
-
 _CUSTOMERS = {
-    "cust-001": {"id": "cust-001", "name": "Ada Lovelace", "email": "ada@example.com", "tier": "gold"},
-    "cust-002": {"id": "cust-002", "name": "Alan Turing", "email": "alan@example.com", "tier": "standard"},
+    "cust-001": {
+        "id": "cust-001",
+        "name": "Ada Lovelace",
+        "email": "ada@example.com",
+        "tier": "standard",
+        "loyalty_points": 120,
+    },
+    "cust-002": {
+        "id": "cust-002",
+        "name": "Alan Turing",
+        "email": "alan@example.com",
+        "tier": "gold",
+        "loyalty_points": 840,
+    },
+    "cust-003": {
+        "id": "cust-003",
+        "name": "Grace Hopper",
+        "email": "grace@example.com",
+        "tier": "gold",
+        "loyalty_points": 310,
+    },
+    "cust-004": {
+        "id": "cust-004",
+        "name": "Edsger Dijkstra",
+        "email": "edsger@example.com",
+        "tier": "standard",
+        "loyalty_points": 0,
+    },
 }
 
 _PRODUCTS = {
     "SKU-WIDGET": {"sku": "SKU-WIDGET", "name": "Widget", "unit_price": 10.00},
     "SKU-GADGET": {"sku": "SKU-GADGET", "name": "Gadget", "unit_price": 33.75},
     "SKU-GIZMO": {"sku": "SKU-GIZMO", "name": "Gizmo", "unit_price": 4.45},
+    "SKU-DOODAD": {"sku": "SKU-DOODAD", "name": "Doodad", "unit_price": 7.25},
+    "SKU-SPROCKET": {"sku": "SKU-SPROCKET", "name": "Sprocket", "unit_price": 19.99},
+    "SKU-COG": {"sku": "SKU-COG", "name": "Cog", "unit_price": 2.50},
 }
 
 _ORDERS: dict[str, Order] = {}
@@ -41,6 +66,11 @@ def get_product(sku: str) -> dict:
         return _PRODUCTS[sku]
     except KeyError:
         raise NotFoundError(f"no such product: {sku}")
+
+
+def all_products() -> list[dict]:
+    """Return every product record (used by catalog browsing and reports)."""
+    return list(_PRODUCTS.values())
 
 
 def save_order(order: Order) -> Order:

@@ -2,7 +2,9 @@
 
 Each test asserts on the customer-visible order *total*. They deliberately do not probe individual
 helpers, so a failure points at ``checkout()`` rather than a specific buggy line — localizing the
-cause means reading across models -> orders -> discounts -> utils.
+cause means reading across the whole pricing pipeline (models -> orders -> discounts -> tax ->
+shipping -> utils). The default order is an in-store pickup in Oregon: no shipping charge and no
+sales tax, so the expected totals are pure subtotal/discount/rounding arithmetic.
 """
 from orderly.orders import checkout, make_order
 

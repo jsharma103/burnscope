@@ -1,19 +1,20 @@
 """Lightweight API-key authentication for orderly's service entry points.
 
-Each API key maps to a customer id and a set of scopes. This is a stand-in for real authentication;
-the pure pricing function :func:`orderly.orders.checkout` does not require auth, but a service layer
-that places orders on a customer's behalf would call :func:`require_scope` first.
+Each API key maps to a customer id and a set of scopes. This is a stand-in for real
+authentication; the pure pricing function :func:`orderly.orders.checkout` does not require auth,
+but the service layer in :mod:`orderly.api` calls :func:`require_scope` before acting on a
+customer's behalf.
 """
 from typing import Optional
 
+from orderly.exceptions import AuthError
+
 API_KEYS = {
-    "key-gold-001": {"customer_id": "cust-001", "scopes": ["orders:read", "orders:write"]},
-    "key-std-002": {"customer_id": "cust-002", "scopes": ["orders:read"]},
+    "key-ada-001": {"customer_id": "cust-001", "scopes": ["orders:read", "orders:write"]},
+    "key-alan-002": {"customer_id": "cust-002", "scopes": ["orders:read", "orders:write"]},
+    "key-grace-003": {"customer_id": "cust-003", "scopes": ["orders:read"]},
+    "key-backoffice": {"customer_id": None, "scopes": ["orders:read", "reports:read"]},
 }
-
-
-class AuthError(Exception):
-    """Raised when an API key is missing, unknown, or lacks a required scope."""
 
 
 def verify_api_key(api_key: Optional[str]) -> dict:
