@@ -252,6 +252,23 @@ fixtures) — most of the remaining build costs no API budget.
   → re-run e2e S12 (~$3–5 API, ~1–2h). Alternative: diagnosis-only pivot (lead with the 88%-carry
   baseline flamegraph; drop the hard savings claim). SURFACED TO JAY for the call.
 
+## S3(V2) — Jay's call: harder demo_repo (G3 remediation) ✓
+
+- **Jay chose option (a): grow the repo.** Rebuilt `orderly` 3x bigger: 17 modules / 948 lines
+  (was 7 / 294). Same two bugs in the same files (discounts `>` vs `>=`, utils banker's-round),
+  same three total-asserting tests — but checkout is now a real pipeline: validation → customer
+  profile (db tier/points) → discount engine (best of bulk/loyalty/promo) → tax (region table,
+  OR=0) → shipping (method rates + free threshold, pickup=0) → single rounding choke-point.
+  Tests default to pickup/Oregon so expected totals stay pure subtotal/discount/rounding math.
+- New genuine distractors ON the bug path (must be read to rule out): validation, customers, tax,
+  shipping, config. OFF-path orientation surface: api (service flow), inventory, payments,
+  notifications, audit, reports, catalog, exceptions.
+- Guards kept: loyalty must NOT fire for the default test customer → cust-001 demoted to
+  standard/120pts (loyalty needs gold + ≥500). Failure messages still reference order.total only.
+- Verified matrix (same as V1): bugs → 2 fails; either fix alone → 1 fail; both → 3 pass; bugs
+  restored and committed. api.place_order smoke-tested green. Repo map = 42 lines (≤80 cap OK).
+- Now recalibrating (S5 redo): fresh baselines on the bigger repo, then goldens + e2e.
+
 ## S5(V2)+S10(V2) — recalibration to haiku ✓
 
 - Sonnet on the V2 repo localized both bugs straight from the test names: 9–10 turns, only 4 reads —
@@ -263,3 +280,16 @@ fixtures) — most of the remaining build costs no API budget.
   193,793 tok / $0.060 = **−41.4% tokens / −46.6% cost**, pytest green in both.
 - Goldens replaced (same committed file set; no raw.jsonl) + report.html/png regenerated (S11(V2)).
   Banner: −41% / −47% / 14→9 / tests green in both. Screenshot eyeballed — reads well; 0 http refs.
+
+## S12(V2) — e2e gates PASS ✓
+
+- 3 trials on haiku + the bigger repo, all pytest green both sides, no escapes:
+  | trial | baseline tok | fixed tok | reduction | turns b→f |
+  |---|---:|---:|---:|:--:|
+  | 1 | 311,348 | 216,487 | +30.5% | 14→10 |
+  | 2 | 272,546 | 174,710 | +35.9% | 13→8 |
+  | 3 | 214,716 | 235,299 | −9.6% | 10→11 |
+- **Median 30.5% (range −9.6 to +35.9) — G1/G2/G3/G4 all PASS.** The V2 repo did its job:
+  orientation genuinely dominates, so the repo map pays consistently instead of drowning in variance.
+- Trial 3 negative = honest variance (baseline got lucky at 10 turns, fixed unlucky at 11). The
+  claim is the MEDIAN; the golden pair (−41%) stays labeled as the illustrative example.

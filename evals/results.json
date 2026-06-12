@@ -3,14 +3,14 @@
     "gates": {
       "G1_freshness": true,
       "G2_outcome": true,
-      "G3_savings": false,
+      "G3_savings": true,
       "G4_render": true
     },
-    "passed": false,
-    "median_token_reduction_pct": 13.4,
+    "passed": true,
+    "median_token_reduction_pct": 30.5,
     "token_reduction_range": [
-      -10.6,
-      30.1
+      -9.6,
+      35.9
     ],
     "baseline_pass_count": 3,
     "fixed_pass_count": 3,
@@ -20,19 +20,19 @@
     {
       "trial": 1,
       "baseline": {
-        "tokens": 125764,
-        "cost": 0.1356464,
-        "turns": 8,
+        "tokens": 311348,
+        "cost": 0.0747706,
+        "turns": 14,
         "pytest_passed": true
       },
       "fixed": {
-        "tokens": 139063,
-        "cost": 0.1560808,
-        "turns": 8,
+        "tokens": 216487,
+        "cost": 0.0620851,
+        "turns": 10,
         "pytest_passed": true
       },
-      "token_reduction_pct": -10.6,
-      "cost_reduction_pct": -15.1,
+      "token_reduction_pct": 30.5,
+      "cost_reduction_pct": 17.0,
       "freshness_ok": true,
       "freshness_violations": [],
       "render_ok": true
@@ -40,19 +40,19 @@
     {
       "trial": 2,
       "baseline": {
-        "tokens": 145219,
-        "cost": 0.1292982,
-        "turns": 9,
+        "tokens": 272546,
+        "cost": 0.06178580000000001,
+        "turns": 13,
         "pytest_passed": true
       },
       "fixed": {
-        "tokens": 101531,
-        "cost": 0.0872415,
-        "turns": 7,
+        "tokens": 174710,
+        "cost": 0.050449400000000005,
+        "turns": 8,
         "pytest_passed": true
       },
-      "token_reduction_pct": 30.1,
-      "cost_reduction_pct": 32.5,
+      "token_reduction_pct": 35.9,
+      "cost_reduction_pct": 18.3,
       "freshness_ok": true,
       "freshness_violations": [],
       "render_ok": true
@@ -60,23 +60,23 @@
     {
       "trial": 3,
       "baseline": {
-        "tokens": 108042,
-        "cost": 0.104672,
-        "turns": 7,
+        "tokens": 214716,
+        "cost": 0.0631172,
+        "turns": 10,
         "pytest_passed": true
       },
       "fixed": {
-        "tokens": 93520,
-        "cost": 0.09909520000000001,
-        "turns": 6,
+        "tokens": 235299,
+        "cost": 0.055897600000000006,
+        "turns": 11,
         "pytest_passed": true
       },
-      "token_reduction_pct": 13.4,
-      "cost_reduction_pct": 5.3,
+      "token_reduction_pct": -9.6,
+      "cost_reduction_pct": 11.4,
       "freshness_ok": true,
       "freshness_violations": [],
       "render_ok": true
     }
   ],
-  "model": "claude-sonnet-4-6"
+  "model": "claude-haiku-4-5"
 }
