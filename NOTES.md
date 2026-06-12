@@ -139,3 +139,19 @@ trace.jsonl contract, pytest ground truth, committed golden baseline. Spent ~$0.
 Remaining for tomorrow: S6 analyze, S7 unit evals, S8 render, S9 fixes, S10–S12 fixed golden +
 compare + e2e gates, S13 README. analyze/render/hooks are pure code testable offline (synthetic
 fixtures) — most of the remaining build costs no API budget.
+
+## (continued — pushing to S12 same night, per Jay)
+
+## S6 + S7 — analyze.py + unit evals ✓
+
+- analyze.build_analysis(events) is a PURE function (no SDK, no IO) -> exposed for tests.
+- Sizing: task_and_system = measured turn-1 establishment (system prompt is hidden, can't char-
+  count); reads/orientation = tool_result est_tokens (char/4); agent_output = out_est_tokens
+  (char/4). Documented in analyze.py docstring + report footer. Normalization rescales all to exact.
+- Redundant grouping by (file_path, content_sha256); partial reads (offset/limit) always unique.
+  Non-Read tool_results -> orientation (incl. tiny Edit/Write results; no 6th category needed).
+- 7 evals green incl. exact Appendix-B goldens (unique 1000+8000=9000, redundant 1000+5000=6000),
+  changed-content freshness (diff sha -> 0 redundant), partial-read exclusion, and normalization
+  sum-to-exact-total. Fixtures in evals/synthetic/ (no_waste, redundant, changed_content, partial_reads).
+- Golden baseline analysis: 158,549 tokens, **88.6% carry**, 0% redundant; carry dominated by
+  task_and_system (system+tools re-sent every turn). Fix lever = fewer turns -> less carry.

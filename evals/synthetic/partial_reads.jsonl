@@ -1,0 +1,10 @@
+{"event": "meta", "mode": "baseline", "model": "test", "task_sha12": "deadbeef0000", "repo": "t"}
+{"event": "turn", "turn": 1, "usage": {"input_tokens": 10, "output_tokens": 100, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 1000}, "out_chars": 0, "out_est_tokens": 0}
+{"event": "turn", "turn": 2, "usage": {"input_tokens": 5, "output_tokens": 100, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 0}, "out_chars": 0, "out_est_tokens": 0}
+{"event": "turn", "turn": 3, "usage": {"input_tokens": 5, "output_tokens": 100, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 0}, "out_chars": 0, "out_est_tokens": 0}
+{"event": "turn", "turn": 4, "usage": {"input_tokens": 5, "output_tokens": 100, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 0}, "out_chars": 0, "out_est_tokens": 0}
+{"event": "tool_call", "turn": 2, "id": "tu_d1", "tool": "Read", "args": {"file_path": "part.py", "offset": null, "limit": null}}
+{"event": "tool_result", "turn": 2, "tool_use_id": "tu_d1", "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "content_chars": 2000, "est_tokens": 500}
+{"event": "tool_call", "turn": 4, "id": "tu_d2", "tool": "Read", "args": {"file_path": "part.py", "offset": 10, "limit": 20}}
+{"event": "tool_result", "turn": 4, "tool_use_id": "tu_d2", "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "content_chars": 2000, "est_tokens": 500}
+{"event": "result", "total_cost_usd": 0.01, "num_turns": 4, "pytest_passed": true, "duration_s": 10, "usage_totals": {"input_tokens": 25, "output_tokens": 400, "cache_read_input_tokens": 3000, "cache_creation_input_tokens": 1000}}
