@@ -24,13 +24,9 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from claude_agent_sdk import (
-    AssistantMessage,
-    ClaudeAgentOptions,
-    HookMatcher,
-    ResultMessage,
-    query,
-)
+# NOTE: claude_agent_sdk is imported lazily inside the live-run path (run_session / _drive),
+# NOT at module scope. This keeps `import burnscope.capture` (and therefore `burnscope import`
+# / analyze / render / compare) SDK-free — the SDK is only needed for live `run`/`demo`.
 
 # Whitelist: localization + edit + shell. Excludes Task/subagents and web tools on purpose
 # (keeps runs cheap, predictable, and sidechain-free — see PLAN S4 step 2).
@@ -74,6 +70,8 @@ def run_session(task_text: str, repo_dir: Path, out_dir: Path, fixes: bool,
 
     Returns the summary dict. Never mutates ``repo_dir`` (it is copied to a tmp workdir first).
     """
+    from claude_agent_sdk import ClaudeAgentOptions, HookMatcher  # SDK only on the live path
+
     repo_dir = Path(repo_dir)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -188,8 +186,10 @@ def run_session(task_text: str, repo_dir: Path, out_dir: Path, fixes: bool,
         shutil.rmtree(pristine_root, ignore_errors=True)
 
 
-async def _drive(prompt: str, options: ClaudeAgentOptions, raw_path: Path) -> ResultMessage | None:
+async def _drive(prompt: str, options: "ClaudeAgentOptions", raw_path: Path) -> "ResultMessage | None":
     """Stream the session, persisting every message repr to raw.jsonl; return the ResultMessage."""
+    from claude_agent_sdk import ResultMessage, query  # SDK only on the live path
+
     result = None
     with raw_path.open("w") as raw:
         async for msg in query(prompt=prompt, options=options):

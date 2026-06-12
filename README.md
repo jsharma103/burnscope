@@ -20,6 +20,34 @@ a **claude-haiku-4-5** agent):
 The golden pair is one illustrative run; the honest claim is the e2e median across 3 trials:
 **30.5% token reduction** (range −9.6% to +35.9%) — see `evals/results.md`.
 
+## Install / try it on your own session
+
+`burnscope import` profiles a Claude Code session straight from its on-disk transcript — no
+re-run, no API spend, and **no SDK needed** (the heavy `claude-agent-sdk` dependency is only
+pulled in for live `run`/`demo`). So you can `uvx` it in one line:
+
+```bash
+# Profile any Claude Code session you've already run — no API spend, no SDK build:
+uvx --from /Users/you/projects/burnscope burnscope import <session-id-or-transcript-path> --out out/me
+open out/me/flame.html
+```
+
+`<session-id>` is globbed under `~/.claude/projects` (find one with `ls ~/.claude/projects/*/*.jsonl`),
+or pass a transcript path directly.
+
+Once the repo is pushed to GitHub, the same one-liner works from the git URL (replace `jsharma103`;
+not live until the repo is pushed):
+
+```bash
+uvx --from git+https://github.com/jsharma103/burnscope burnscope import <session> --out out/me
+```
+
+Live `run`/`demo` additionally need the `live` extra for the Claude Agent SDK:
+
+```bash
+uvx --from "burnscope[live] @ git+https://github.com/jsharma103/burnscope" burnscope run ...
+```
+
 ## How it works
 
 ```

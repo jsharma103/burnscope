@@ -8,12 +8,20 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "claude-agent-sdk>=0.2.99",
     "pytest>=9.0.3",
 ]
 
+[project.optional-dependencies]
+# Live `run`/`demo` only — the heavy Claude Agent SDK. import/analyze/render/compare
+# install and run with base deps alone (SDK import is lazy; see capture.py).
+live = ["claude-agent-sdk>=0.2.99"]
+
 [project.scripts]
 burnscope = "burnscope.cli:main"
+
+[dependency-groups]
+# Local dev (`uv run burnscope demo`, `uv run pytest`) still gets the SDK so live runs work.
+dev = ["claude-agent-sdk>=0.2.99"]
 
 [build-system]
 requires = ["uv_build>=0.11.14,<0.12.0"]

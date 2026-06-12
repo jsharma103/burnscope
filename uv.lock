@@ -43,15 +43,28 @@ name = "burnscope"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "claude-agent-sdk" },
     { name = "pytest" },
+]
+
+[package.optional-dependencies]
+live = [
+    { name = "claude-agent-sdk" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "claude-agent-sdk" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "claude-agent-sdk", specifier = ">=0.2.99" },
+    { name = "claude-agent-sdk", marker = "extra == 'live'", specifier = ">=0.2.99" },
     { name = "pytest", specifier = ">=9.0.3" },
 ]
+provides-extras = ["live"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "claude-agent-sdk", specifier = ">=0.2.99" }]
 
 [[package]]
 name = "certifi"

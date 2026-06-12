@@ -312,3 +312,11 @@ fixtures) — most of the remaining build costs no API budget.
 - Refactor: `_parse_transcript_to_trace` → public `parse_transcript`; run path byte-identical
   (eval-guarded: reparsing the golden transcript with run-path args reproduces the committed
   trace.jsonl byte-for-byte). Cost/pytest aren't in transcripts → null; stats header renders "n/a".
+
+## 2026-06-12 — packaging: SDK optional, uvx-installable ✓
+
+- SDK import made lazy in capture.py (moved `from claude_agent_sdk import ...` out of module scope
+  into the live-run path `run_session`/`_drive`). `claude-agent-sdk` moved to an optional `live`
+  extra (kept as a `[tool.uv] dev-dependencies` entry for local runs). `import`/`analyze`/`render`/
+  `compare` now install and run without the SDK, enabling a lightweight
+  `uvx --from <repo> burnscope import <session>` one-liner (no API spend, no SDK build).
