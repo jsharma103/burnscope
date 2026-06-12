@@ -76,6 +76,17 @@ def check_render(analysis: dict) -> bool:
     return True
 
 
+def _run_clean(task_text, repo, out_dir, fixes, model, max_retries=2):
+    """Run a session, retrying if the agent escaped the sandbox (mutated the source repo)."""
+    for attempt in range(max_retries + 1):
+        summary = capture.run_session(task_text, repo, out_dir, fixes=fixes, model=model)
+        if not summary.get("escaped_to_source"):
+            return summary
+        print(f"  (retrying {'fixed' if fixes else 'baseline'} — sandbox escape, attempt {attempt + 1})")
+    print("  WARNING: still escaping after retries; proceeding with last run.")
+    return summary
+
+
 def run_trials(n: int, model: str, base_out: Path) -> list[dict]:
     task_text = (ROOT / "tasks" / "fix_tests.md").read_text()
     repo = ROOT / "demo_repo"
@@ -83,8 +94,8 @@ def run_trials(n: int, model: str, base_out: Path) -> list[dict]:
     for i in range(1, n + 1):
         print(f"\n===== trial {i}/{n} =====")
         bdir, fdir = base_out / f"trial{i}" / "baseline", base_out / f"trial{i}" / "fixed"
-        capture.run_session(task_text, repo, bdir, fixes=False, model=model)
-        capture.run_session(task_text, repo, fdir, fixes=True, model=model)
+        _run_clean(task_text, repo, bdir, fixes=False, model=model)
+        _run_clean(task_text, repo, fdir, fixes=True, model=model)
         ba, fa = analyze.analyze(bdir), analyze.analyze(fdir)
         b_tok, f_tok = ba["level0_total"], fa["level0_total"]
         b_cost = ba["headline"]["total_cost_usd"] or 0.0

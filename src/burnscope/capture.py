@@ -50,6 +50,21 @@ def est_tokens(content_chars: int) -> int:
     return math.ceil(content_chars / 4)
 
 
+def _fingerprint(d: Path) -> dict[str, str]:
+    """Map of relpath -> sha256(bytes) for every file under d (for escape detection)."""
+    fp = {}
+    for p in sorted(Path(d).rglob("*")):
+        if p.is_file():
+            fp[str(p.relative_to(d))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return fp
+
+
+def _restore_source(repo_dir: Path, pristine: Path) -> None:
+    """Restore repo_dir to the pristine snapshot (used only if an agent escaped and mutated it)."""
+    shutil.rmtree(repo_dir)
+    shutil.copytree(pristine, repo_dir)
+
+
 # --------------------------------------------------------------------------- run
 
 def run_session(task_text: str, repo_dir: Path, out_dir: Path, fixes: bool,
@@ -68,84 +83,108 @@ def run_session(task_text: str, repo_dir: Path, out_dir: Path, fixes: bool,
     work_repo = work / repo_dir.name
     shutil.copytree(repo_dir, work_repo)
 
-    # 2. Optional fixes: prepend the repo map to the task, attach the dedup hook.
-    hooks_arg = None
-    prompt = task_text
-    if fixes:
-        from burnscope import hooks, repomap  # local import; only needed on the fixed path
+    # Safety net: a pristine snapshot of the SOURCE. An agent with Bash can `find` its way to the
+    # real repo and edit it (the tmp copy lives outside $HOME, so a $HOME-wide find misses it and
+    # hits the source). We compare against this snapshot afterward and RESTORE if anything changed,
+    # guaranteeing repo_dir is never left mutated (the frozen "never mutate demo_repo" invariant).
+    pristine_root = Path(tempfile.mkdtemp(prefix="burnscope_pristine_"))
+    pristine = pristine_root / repo_dir.name
+    shutil.copytree(repo_dir, pristine)
+    src_before = _fingerprint(repo_dir)
 
-        repo_map = repomap.build_repo_map(work_repo)
-        prompt = f"{task_text}\n\n## Repository map\n\n{repo_map}\n"
-        dedup_hook = hooks.make_dedup_hook(out_dir=out_dir, cwd=work_repo)
-        hooks_arg = {"PreToolUse": [HookMatcher(matcher="Read", hooks=[dedup_hook])]}
+    try:
+        # 2. Optional fixes: prepend the repo map to the task, attach the dedup hook.
+        hooks_arg = None
+        prompt = task_text
+        if fixes:
+            from burnscope import hooks, repomap  # local import; only needed on the fixed path
 
-    options = ClaudeAgentOptions(
-        cwd=str(work_repo),
-        allowed_tools=ALLOWED_TOOLS,
-        disallowed_tools=DISALLOWED_TOOLS,
-        permission_mode="bypassPermissions",
-        max_turns=max_turns,
-        model=model,
-        hooks=hooks_arg,
-    )
+            repo_map = repomap.build_repo_map(work_repo)
+            prompt = (f"{task_text}\n\n## Repository map\n"
+                      f"(All paths are relative to your current working directory — work there; "
+                      f"do not search the wider filesystem.)\n\n{repo_map}\n")
+            dedup_hook = hooks.make_dedup_hook(out_dir=out_dir, cwd=work_repo)
+            hooks_arg = {"PreToolUse": [HookMatcher(matcher="Read", hooks=[dedup_hook])]}
 
-    raw_path = out_dir / "raw.jsonl"
-    started = time.time()
-    result = asyncio.run(_drive(prompt, options, raw_path))
-    wall_s = time.time() - started
+        options = ClaudeAgentOptions(
+            cwd=str(work_repo),
+            allowed_tools=ALLOWED_TOOLS,
+            disallowed_tools=DISALLOWED_TOOLS,
+            permission_mode="bypassPermissions",
+            max_turns=max_turns,
+            model=model,
+            hooks=hooks_arg,
+        )
 
-    if result is None:
-        raise RuntimeError("session produced no ResultMessage — see raw.jsonl")
+        raw_path = out_dir / "raw.jsonl"
+        started = time.time()
+        result = asyncio.run(_drive(prompt, options, raw_path))
+        wall_s = time.time() - started
 
-    session_id = result.session_id
+        if result is None:
+            raise RuntimeError("session produced no ResultMessage — see raw.jsonl")
 
-    # 4. Locate + copy the transcript (glob by session_id).
-    transcript_src = _find_transcript(session_id)
-    transcript_dst = out_dir / "transcript.jsonl"
-    shutil.copyfile(transcript_src, transcript_dst)
+        session_id = result.session_id
 
-    # 5. Parse transcript -> trace.jsonl.
-    duration_s = (result.duration_ms / 1000.0) if getattr(result, "duration_ms", None) else wall_s
-    pytest_passed, pytest_output = _run_pytest(work_repo)  # 6. ground-truth outcome
-    (out_dir / "pytest_output.txt").write_text(pytest_output)
+        # 4. Locate + copy the transcript (glob by session_id).
+        transcript_src = _find_transcript(session_id)
+        transcript_dst = out_dir / "transcript.jsonl"
+        shutil.copyfile(transcript_src, transcript_dst)
 
-    trace_path = out_dir / "trace.jsonl"
-    num_turns, usage_totals = _parse_transcript_to_trace(
-        transcript_path=transcript_dst,
-        trace_path=trace_path,
-        mode=mode,
-        model=model,
-        task_text=task_text,
-        repo_name=repo_dir.name,
-        hook_log=out_dir / "hook_log.jsonl",
-        result=result,
-        pytest_passed=pytest_passed,
-        duration_s=duration_s,
-    )
+        # 5. Parse transcript -> trace.jsonl.
+        duration_s = (result.duration_ms / 1000.0) if getattr(result, "duration_ms", None) else wall_s
+        pytest_passed, pytest_output = _run_pytest(work_repo)  # 6. ground-truth outcome
+        (out_dir / "pytest_output.txt").write_text(pytest_output)
 
-    # 7. summary.json
-    summary = {
-        "mode": mode,
-        "model": model,
-        "session_id": session_id,
-        "pytest_passed": pytest_passed,
-        "total_cost_usd": result.total_cost_usd,
-        "num_turns": num_turns,
-        "result_num_turns": result.num_turns,
-        "duration_s": round(duration_s, 2),
-        "usage_totals": usage_totals,
-        "fixes": fixes,
-        "workdir": str(work_repo),
-    }
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+        # Escape detection: did the agent mutate the SOURCE during the run?
+        escaped = _fingerprint(repo_dir) != src_before
+        if escaped:
+            print(f"[capture] WARNING: agent escaped the tmp sandbox and mutated the SOURCE repo "
+                  f"({repo_dir}); this run is INVALID (its fix landed outside the measured copy).")
 
-    errors = validate_trace(trace_path)
-    if errors:
-        raise ValueError(f"trace.jsonl failed validation:\n  " + "\n  ".join(errors))
+        trace_path = out_dir / "trace.jsonl"
+        num_turns, usage_totals = _parse_transcript_to_trace(
+            transcript_path=transcript_dst,
+            trace_path=trace_path,
+            mode=mode,
+            model=model,
+            task_text=task_text,
+            repo_name=repo_dir.name,
+            hook_log=out_dir / "hook_log.jsonl",
+            result=result,
+            pytest_passed=pytest_passed,
+            duration_s=duration_s,
+        )
 
-    print(f"[capture] {mode}: {num_turns} turns, pytest_passed={pytest_passed}, "
-          f"${result.total_cost_usd:.4f}, {duration_s:.0f}s -> {out_dir}")
-    return summary
+        # 7. summary.json
+        summary = {
+            "mode": mode,
+            "model": model,
+            "session_id": session_id,
+            "pytest_passed": pytest_passed,
+            "escaped_to_source": escaped,
+            "total_cost_usd": result.total_cost_usd,
+            "num_turns": num_turns,
+            "result_num_turns": result.num_turns,
+            "duration_s": round(duration_s, 2),
+            "usage_totals": usage_totals,
+            "fixes": fixes,
+            "workdir": str(work_repo),
+        }
+        (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+
+        errors = validate_trace(trace_path)
+        if errors:
+            raise ValueError("trace.jsonl failed validation:\n  " + "\n  ".join(errors))
+
+        print(f"[capture] {mode}: {num_turns} turns, pytest_passed={pytest_passed}, "
+              f"${result.total_cost_usd:.4f}, {duration_s:.0f}s -> {out_dir}")
+        return summary
+    finally:
+        # Always leave the source pristine, then drop the snapshot.
+        if _fingerprint(repo_dir) != src_before:
+            _restore_source(repo_dir, pristine)
+        shutil.rmtree(pristine_root, ignore_errors=True)
 
 
 async def _drive(prompt: str, options: ClaudeAgentOptions, raw_path: Path) -> ResultMessage | None:

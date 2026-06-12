@@ -206,3 +206,24 @@ fixtures) — most of the remaining build costs no API budget.
   fixsmoke run (43s, coherent: fewer turns + faster + −31.5%) for a less-pokeable story. Kept fix2.
 - Honesty contract: the golden PAIR is one illustrative example (best fixed vs the 10-turn
   baseline); the real claim is S12's N-trial median. Demo says exactly this (HACKDAY Q&A armor).
+
+## ⚠ SANDBOX ESCAPE found + fixed (during the live S11 demo)
+
+- **Bug:** the live `demo` FIXED run ran `find /Users/you -path "*/orderly*"` at turn 1. The
+  tmp copy lives under /private/var/folders (NOT under $HOME), so the $HOME-wide find MISSED it and
+  HIT the real source repo — the agent then Read/Edited `/Users/.../burnscope/demo_repo/...` and
+  fixed the SOURCE bugs. capture's pytest (run in the untouched tmp) correctly reported
+  pytest_passed=FALSE, so the bad run self-flagged; but the source demo_repo was left bug-free.
+- **Audit:** only that one demo run escaped. fixsmoke + the committed golden/fixed (fix2) ran the
+  find too but still edited the TMP copy and passed — they are VALID. Source restored from git.
+- **Fix (3 layers):**
+  1. capture snapshots the SOURCE before each run, sets `escaped_to_source` in summary, and in a
+     `finally` RESTORES the source if mutated — guarantees "never mutate demo_repo" regardless of
+     agent behavior (helper-tested: detect + restore incl. added files + subdirs).
+  2. repo map prompt now says "all paths are relative to your cwd — work there; don't search the
+     wider filesystem" (prevention; only on the --fixes path where the map lives).
+  3. run_e2e retries a trial (up to 2x) if either run reports escaped_to_source, so escapes can't
+     poison the distribution or the next trial's source copy.
+- The SDK `sandbox` setting only confines Bash, not the Edit tool, and risks breaking pytest — so
+  the snapshot/restore net is the robust choice. Keeping golden/fixed=fix2 (valid; the cwd-guidance
+  is an immaterial prompt addition that only reduces future escapes).
