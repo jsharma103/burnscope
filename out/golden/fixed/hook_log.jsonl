@@ -1,0 +1,2 @@
+{"turn_approx": 2, "path": "/var/folders/n0/3wsqcd0d5rx20kfj7qxgf8y00000gp/T/burnscope_fixed_efg5_pf1/demo_repo/orderly/discounts.py", "sha12": "b7f48e91d7f6", "decision": "allow", "prior_turn": null, "reason": "first-read"}
+{"turn_approx": 2, "path": "/var/folders/n0/3wsqcd0d5rx20kfj7qxgf8y00000gp/T/burnscope_fixed_efg5_pf1/demo_repo/orderly/utils.py", "sha12": "7c8647b143e7", "decision": "allow", "prior_turn": null, "reason": "first-read"}

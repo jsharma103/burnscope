@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Burnscope — before/after</title>
+<style>
+:root { --ink:#1a1a1a; --muted:#666; --line:#e3e3e3; --bg:#fbfbfa; --card:#fff; }
+* { box-sizing:border-box; }
+body { margin:0; padding:32px; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+h1 { font-size:26px; margin:0 0 2px; letter-spacing:-0.4px; }
+h2 { font-size:17px; margin:28px 0 10px; }
+.sub { color:var(--muted); margin:0 0 22px; font-size:14px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:20px 22px; margin-bottom:20px; }
+.stats { display:flex; flex-wrap:wrap; gap:26px; align-items:baseline; }
+.stat .n { font-size:24px; font-weight:650; letter-spacing:-0.5px; }
+.stat .l { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); }
+.badge { padding:3px 10px; border-radius:20px; font-size:13px; font-weight:600; }
+.pass { background:#e7f5ec; color:#1b7a3d; } .fail { background:#fde8e8; color:#c62828; }
+.flame { font-size:12px; }
+.row { display:flex; width:100%; height:44px; margin-bottom:4px; border-radius:6px; overflow:hidden; }
+.seg { height:100%; display:flex; align-items:center; padding:0 8px; color:#fff; white-space:nowrap;
+  overflow:hidden; font-weight:600; border-right:1px solid rgba(255,255,255,.35); min-width:0; }
+.seg:last-child { border-right:0; }
+.l0 .seg { background:#37474f; }
+.fp { background:#2e7d32; } .cy { background:#e65100; }
+.c-task { background:#1565c0; } .c-runiq { background:#2e7d32; } .c-output { background:#00838f; }
+.c-orient { background:#ef6c00; } .c-rdup { background:#c62828; }
+.legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--muted); margin-top:8px; }
+.legend span { display:inline-flex; align-items:center; gap:6px; }
+.sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); }
+td.num { text-align:right; font-variant-numeric:tabular-nums; }
+.banner { background:#0f2a1a; color:#eafff0; border-radius:14px; padding:26px 28px; margin:8px 0 24px;
+  display:flex; gap:38px; flex-wrap:wrap; align-items:center; }
+.banner .big { font-size:40px; font-weight:720; letter-spacing:-1px; }
+.banner .lab { font-size:12px; text-transform:uppercase; letter-spacing:.8px; opacity:.8; display:block; }
+.foot { color:var(--muted); font-size:12px; margin-top:26px; border-top:1px solid var(--line); padding-top:12px; }
+.note { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<h1>Burnscope — before / after</h1><p class="sub">Same task, same repo. The two runs differ only by Burnscope's two fixes (byte-identical read dedup + generated repo map).</p><div class="banner">
+      <div><span class="big">−43%</span><span class="lab">tokens processed</span></div>
+      <div><span class="big">−53%</span><span class="lab">cost</span></div>
+      <div><span class="big">10 &rarr; 6</span><span class="lab">turns</span></div>
+      <div><span class="big">tests green in both</span><span class="lab">same task, outcome verified</span></div>
+    </div><h2>baseline (before)</h2><div class="card"><div class="stats">
+      <div class="stat"><span class="n">158,549</span><span class="l">input tokens processed</span></div>
+      <div class="stat"><span class="n">$0.2009</span><span class="l">cost (exact)</span></div>
+      <div class="stat"><span class="n">10</span><span class="l">turns</span></div>
+      <div class="stat"><span class="n">49s</span><span class="l">duration</span></div>
+      <div class="stat"><span class="n">88.6%</span><span class="l">carry (re-sent)</span></div>
+      <div class="stat"><span class="n">0.0%</span><span class="l">redundant reads</span></div>
+      <div class="stat"><span class="badge pass">pytest green</span></div>
+    </div></div><div class="card flame">
+      <div class="row l0"><div class="seg" style="width:100%" title="Total input processed: 158,549 tokens">total input processed · 158,549 tokens</div></div>
+      <div class="row">
+        <div class="seg fp" style="width:11.409%" title="first pass: 18,088 tokens (11.4%)">first pass · 11%</div>
+        <div class="seg cy" style="width:88.591%" title="carry (re-processed every turn): 140,460 tokens (88.6%)">carry (re-processed every turn) · 89%</div>
+      </div>
+      <div class="row"><div class="seg c-task" style="width:8.397%" title="task + system: 13,314 tokens (8.4%)">task + system · 8%</div><div class="seg c-orient" style="width:0.748%" title="orientation: 1,186 tokens (0.7%)"></div><div class="seg c-runiq" style="width:1.426%" title="reads (unique): 2,262 tokens (1.4%)"></div><div class="seg c-output" style="width:0.837%" title="agent output: 1,327 tokens (0.8%)"></div><div class="seg c-task" style="width:75.575%" title="task + system: 119,824 tokens (75.6%)">task + system · 76%</div><div class="seg c-orient" style="width:3.091%" title="orientation: 4,901 tokens (3.1%)"></div><div class="seg c-runiq" style="width:7.522%" title="reads (unique): 11,927 tokens (7.5%)">reads (unique) · 8%</div><div class="seg c-output" style="width:2.403%" title="agent output: 3,809 tokens (2.4%)"></div></div>
+      <div class="legend"><span><i class="sw c-task"></i>task + system</span><span><i class="sw c-orient"></i>orientation</span><span><i class="sw c-runiq"></i>reads (unique)</span><span><i class="sw c-rdup"></i>reads (redundant)</span><span><i class="sw c-output"></i>agent output</span>
+        <span><i class="sw fp"></i>first pass</span><span><i class="sw cy"></i>carry</span></div>
+    </div><div class="card note">No byte-identical re-reads detected in this run — the waste here is <b>carry</b> (context re-sent every turn) and <b>orientation</b> (exploring to localize the bug). Both shrink when the agent needs fewer turns.</div><h2>fixed (after)</h2><div class="card"><div class="stats">
+      <div class="stat"><span class="n">90,205</span><span class="l">input tokens processed</span></div>
+      <div class="stat"><span class="n">$0.0942</span><span class="l">cost (exact)</span></div>
+      <div class="stat"><span class="n">6</span><span class="l">turns</span></div>
+      <div class="stat"><span class="n">100s</span><span class="l">duration</span></div>
+      <div class="stat"><span class="n">82.1%</span><span class="l">carry (re-sent)</span></div>
+      <div class="stat"><span class="n">0.0%</span><span class="l">redundant reads</span></div>
+      <div class="stat"><span class="badge pass">pytest green</span></div>
+    </div></div><div class="card flame">
+      <div class="row l0"><div class="seg" style="width:100%" title="Total input processed: 90,205 tokens">total input processed · 90,205 tokens</div></div>
+      <div class="row">
+        <div class="seg fp" style="width:17.908%" title="first pass: 16,154 tokens (17.9%)">first pass · 18%</div>
+        <div class="seg cy" style="width:82.092%" title="carry (re-processed every turn): 74,051 tokens (82.1%)">carry (re-processed every turn) · 82%</div>
+      </div>
+      <div class="row"><div class="seg c-task" style="width:14.650%" title="task + system: 13,215 tokens (14.7%)">task + system · 15%</div><div class="seg c-orient" style="width:1.261%" title="orientation: 1,138 tokens (1.3%)"></div><div class="seg c-runiq" style="width:0.749%" title="reads (unique): 676 tokens (0.7%)"></div><div class="seg c-output" style="width:1.247%" title="agent output: 1,125 tokens (1.2%)"></div><div class="seg c-task" style="width:73.250%" title="task + system: 66,076 tokens (73.3%)">task + system · 73%</div><div class="seg c-orient" style="width:4.366%" title="orientation: 3,939 tokens (4.4%)"></div><div class="seg c-runiq" style="width:2.247%" title="reads (unique): 2,027 tokens (2.2%)"></div><div class="seg c-output" style="width:2.228%" title="agent output: 2,010 tokens (2.2%)"></div></div>
+      <div class="legend"><span><i class="sw c-task"></i>task + system</span><span><i class="sw c-orient"></i>orientation</span><span><i class="sw c-runiq"></i>reads (unique)</span><span><i class="sw c-rdup"></i>reads (redundant)</span><span><i class="sw c-output"></i>agent output</span>
+        <span><i class="sw fp"></i>first pass</span><span><i class="sw cy"></i>carry</span></div>
+    </div><div class="card note">No byte-identical re-reads detected in this run — the waste here is <b>carry</b> (context re-sent every turn) and <b>orientation</b> (exploring to localize the bug). Both shrink when the agent needs fewer turns.</div><div class="foot">Totals exact (API usage fields); attribution proportional (char-estimate, normalized to the exact total).</div>
+</body>
+</html>

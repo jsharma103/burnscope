@@ -1,0 +1,18 @@
+{
+  "mode": "fixed",
+  "model": "claude-sonnet-4-6",
+  "session_id": "89960d16-e2bf-4206-959d-3c501678e816",
+  "pytest_passed": true,
+  "total_cost_usd": 0.0942189,
+  "num_turns": 6,
+  "result_num_turns": 9,
+  "duration_s": 99.9,
+  "usage_totals": {
+    "input_tokens": 99,
+    "output_tokens": 2302,
+    "cache_read_input_tokens": 84583,
+    "cache_creation_input_tokens": 5523
+  },
+  "fixes": true,
+  "workdir": "/var/folders/n0/3wsqcd0d5rx20kfj7qxgf8y00000gp/T/burnscope_fixed_efg5_pf1/demo_repo"
+}
