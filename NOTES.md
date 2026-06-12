@@ -62,3 +62,12 @@ Append-only-ish log per PLAN.md. Newest step at the bottom.
   The dedup hook must resolve `file_path` against `input_data["cwd"]` when not absolute, hash the
   file's CURRENT bytes, and ALLOW (record nothing) if the path is unreadable/missing.
 - V1 + V2 both green → all risky SDK plumbing de-risked. Proceeding to S2 scaffold.
+
+## S2 — Scaffold ✓
+
+- Console script `burnscope = burnscope.cli:main` via `[project.scripts]`; `python -m burnscope`
+  also works. `uv run burnscope --help` lists all five commands; every stub raises
+  NotImplementedError naming its step. Default demo model `claude-sonnet-4-6` (never flagship).
+- Deviation (minor, allowed): added `src/burnscope/demo.py` to host the `demo` command (the command
+  is in-scope; this is just where its code lives, keeping cli.py thin). `run` chains analyze+render.
+- `[tool.pytest.ini_options] testpaths=["evals"]` so `uv run pytest` targets the eval suite.

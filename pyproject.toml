@@ -1,7 +1,7 @@
 [project]
 name = "burnscope"
 version = "0.1.0"
-description = "Add your description here"
+description = "pprof for AI agents — token flamegraphs for Claude Agent SDK sessions."
 readme = "README.md"
 authors = [
     { name = "Jay Sharma", email = "jsharma3962@gmail.com" }
@@ -12,6 +12,12 @@ dependencies = [
     "pytest>=9.0.3",
 ]
 
+[project.scripts]
+burnscope = "burnscope.cli:main"
+
 [build-system]
 requires = ["uv_build>=0.11.14,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["evals"]
