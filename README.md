@@ -8,13 +8,17 @@ on the only bar that matters: *same task, tests still green, fewer tokens.*
 
 ![Before/after report](out/golden/report.png)
 
-On the committed demo (`orderly`, a small library with two real bugs, fixed by a Claude Sonnet agent):
+On the committed demo (`orderly`, a 17-module order-processing library with two real bugs, fixed by
+a **claude-haiku-4-5** agent):
 
 | | turns | input tokens | cost | pytest |
 |---|------:|------:|-----:|:------:|
-| baseline | 10 | 158,549 | $0.2009 | green |
-| fixed | 6 | 90,205 | $0.0942 | green |
-| **delta** | **10 → 6** | **−43%** | **−53%** | green both |
+| baseline | 14 | 330,958 | $0.113 | green |
+| fixed | 9 | 193,793 | $0.060 | green |
+| **delta** | **14 → 9** | **−41%** | **−47%** | green both |
+
+The golden pair is one illustrative run; the honest claim is the e2e median across 3 trials:
+**30.5% token reduction** (range −9.6% to +35.9%) — see `evals/results.md`.
 
 ## How it works
 

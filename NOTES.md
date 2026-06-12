@@ -293,3 +293,14 @@ fixtures) — most of the remaining build costs no API budget.
   orientation genuinely dominates, so the repo map pays consistently instead of drowning in variance.
 - Trial 3 negative = honest variance (baseline got lucky at 10 turns, fixed unlucky at 11). The
   claim is the MEDIAN; the golden pair (−41%) stays labeled as the illustrative example.
+
+## S13 — README + offline rehearsal ✓
+
+- README refreshed: demo table = the new golden numbers (baseline 14 turns / 330,958 tok / $0.113;
+  fixed 9 / 193,793 / $0.060; **−41% / −47%**, green both), demo agent named claude-haiku-4-5, plus
+  the honest line: e2e median across 3 trials is **30.5% (range −9.6% to +35.9%)**, per
+  evals/results.md. Rest of the README untouched.
+- Offline rehearsal: re-ran `analyze` + `render` on both golden dirs and `compare` → report.html —
+  all pure-local (no network imports in analyze/render/cli; outputs byte-identical re-run = deterministic).
+  Zero http/https strings in flame.html ×2 + report.html. `uv run pytest` → 17 passed (analyze/hooks/render),
+  render evals green against the NEW goldens.
