@@ -88,3 +88,25 @@ Append-only-ish log per PLAN.md. Newest step at the bottom.
   forces exploration across models→orders→discounts→utils. db.py/auth.py are realistic distractors.
 - `demo_repo/conftest.py` inserts repo root on sys.path so `import orderly` works wherever pytest
   runs (incl. the tmp copy the agent runs in). Bugs shipped in the committed repo (verified reverted).
+
+## S4 — capture.py ✓
+
+- First baseline run (out/smoke, gitignored): 10 turns, pytest_passed=True, $0.20, 49s. trace.jsonl
+  validates against Appendix A (meta1/turn10/tool_call14/tool_result14/result1). Numbers sane.
+- **num_turns semantics:** transcript assistant msg.ids = 10 (what we report, = Appendix B's T).
+  `ResultMessage.num_turns` = 15 here = count of user-side transcript lines (initial prompt + each
+  tool_result delivery). They measure different things; smoke happened to match (2==2). We keep both
+  (summary.num_turns vs result_num_turns). Verified usage is identical across lines of a msg.id, so
+  taking usage once per id does NOT double-count.
+- **Absolute/wrong-path reads:** the agent sometimes guesses paths like `/Users/you/orderly/
+  tests/test_orders.py` (home, not the tmp cwd) → "file not found" error result, then retries with
+  the correct tmp path. Two different missing paths return the SAME error text → SAME content hash.
+  => **S6 rule: group redundant reads by (file_path, content_sha256), never sha alone**, or distinct
+  missing paths falsely merge into a fake "re-read group". This run had 0 REAL byte-identical
+  re-reads (each real file read once) — acceptable per PLAN S5 ("carry + orientation tell the story").
+  => **S9 hook rule (already planned): ALLOW + record-nothing on unreadable path.**
+- **Carry is the headline:** 138,792 / 158,549 input tokens (87.5%) is cache_read = context
+  re-processed every turn. The repo-map fix's main lever is turn reduction (carry = prefix × turns);
+  the dedup hook only bites if a run has byte-identical re-reads. Watch for this in S5 calibration.
+- Tolerance added to `cmd_run`: chains analyze+render but swallows NotImplementedError until S6/S8,
+  so `burnscope run` produces capture artifacts now and auto-completes the chain once they land.

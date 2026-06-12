@@ -27,9 +27,13 @@ def cmd_run(args: argparse.Namespace) -> int:
         fixes=args.fixes,
         model=args.model,
     )
-    # run chains analyze + render automatically
-    analyze.analyze(out_dir)
-    render.render(out_dir)
+    # run chains analyze + render automatically (no-op-tolerant until S6/S8 land).
+    try:
+        analyze.analyze(out_dir)
+        render.render(out_dir)
+    except NotImplementedError as exc:
+        print(f"[burnscope] capture done; downstream not yet implemented: {exc}")
+        return 0
     print(f"[burnscope] run complete: {out_dir}")
     return 0
 

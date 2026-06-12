@@ -6,5 +6,5 @@ Implemented in S9.
 """
 
 
-def make_dedup_hook(out_dir):
+def make_dedup_hook(out_dir, cwd):
     raise NotImplementedError("hooks.make_dedup_hook — implemented in S9")
