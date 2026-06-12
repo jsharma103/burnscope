@@ -251,3 +251,15 @@ fixtures) — most of the remaining build costs no API budget.
   dedup hook finally bites). Requires re-doing S3 (repo) → re-calibrate S5 → re-capture goldens S10
   → re-run e2e S12 (~$3–5 API, ~1–2h). Alternative: diagnosis-only pivot (lead with the 88%-carry
   baseline flamegraph; drop the hard savings claim). SURFACED TO JAY for the call.
+
+## S5(V2)+S10(V2) — recalibration to haiku ✓
+
+- Sonnet on the V2 repo localized both bugs straight from the test names: 9–10 turns, only 4 reads —
+  too efficient, story dead on arrival. Applied PLAN S5's rule (model one tier down, never
+  prompt-rig): demo agent is now **claude-haiku-4-5** — DEFAULT_MODEL in cli.py + run_e2e.py
+  `--model` default.
+- Haiku's baseline wanders realistically: wrong-path guesses, re-verification, 14 turns. New golden
+  pair = **v2-haiku-b1 / v2-haiku-f1**: baseline 14 turns / 330,958 tok / $0.113 → fixed 9 turns /
+  193,793 tok / $0.060 = **−41.4% tokens / −46.6% cost**, pytest green in both.
+- Goldens replaced (same committed file set; no raw.jsonl) + report.html/png regenerated (S11(V2)).
+  Banner: −41% / −47% / 14→9 / tests green in both. Screenshot eyeballed — reads well; 0 http refs.

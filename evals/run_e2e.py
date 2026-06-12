@@ -157,7 +157,7 @@ def markdown_table(trials: list[dict], summary: dict) -> str:
 def main():
     ap = argparse.ArgumentParser(description="Burnscope e2e eval gates")
     ap.add_argument("--trials", type=int, default=3)
-    ap.add_argument("--model", default="claude-sonnet-4-6")
+    ap.add_argument("--model", default="claude-haiku-4-5")
     ap.add_argument("--out", default="out/e2e")
     args = ap.parse_args()
 

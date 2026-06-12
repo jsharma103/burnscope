@@ -44,20 +44,20 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
 </head>
 <body>
 <h1>Burnscope — baseline run</h1><p class="sub">Token flamegraph for a Claude Agent SDK session. pprof for AI agents.</p><div class="card"><div class="stats">
-      <div class="stat"><span class="n">158,549</span><span class="l">input tokens processed</span></div>
-      <div class="stat"><span class="n">$0.2009</span><span class="l">cost (exact)</span></div>
-      <div class="stat"><span class="n">10</span><span class="l">turns</span></div>
-      <div class="stat"><span class="n">49s</span><span class="l">duration</span></div>
-      <div class="stat"><span class="n">88.6%</span><span class="l">carry (re-sent)</span></div>
+      <div class="stat"><span class="n">330,958</span><span class="l">input tokens processed</span></div>
+      <div class="stat"><span class="n">$0.1128</span><span class="l">cost (exact)</span></div>
+      <div class="stat"><span class="n">14</span><span class="l">turns</span></div>
+      <div class="stat"><span class="n">42s</span><span class="l">duration</span></div>
+      <div class="stat"><span class="n">91.6%</span><span class="l">carry (re-sent)</span></div>
       <div class="stat"><span class="n">0.0%</span><span class="l">redundant reads</span></div>
       <div class="stat"><span class="badge pass">pytest green</span></div>
     </div></div><h2>Where the input tokens went</h2><div class="card flame">
-      <div class="row l0"><div class="seg" style="width:100%" title="Total input processed: 158,549 tokens">total input processed · 158,549 tokens</div></div>
+      <div class="row l0"><div class="seg" style="width:100%" title="Total input processed: 330,958 tokens">total input processed · 330,958 tokens</div></div>
       <div class="row">
-        <div class="seg fp" style="width:11.409%" title="first pass: 18,088 tokens (11.4%)">first pass · 11%</div>
-        <div class="seg cy" style="width:88.591%" title="carry (re-processed every turn): 140,460 tokens (88.6%)">carry (re-processed every turn) · 89%</div>
+        <div class="seg fp" style="width:8.415%" title="first pass: 27,849 tokens (8.4%)">first pass · 8%</div>
+        <div class="seg cy" style="width:91.585%" title="carry (re-processed every turn): 303,109 tokens (91.6%)">carry (re-processed every turn) · 92%</div>
       </div>
-      <div class="row"><div class="seg c-task" style="width:8.397%" title="task + system: 13,314 tokens (8.4%)">task + system · 8%</div><div class="seg c-orient" style="width:0.748%" title="orientation: 1,186 tokens (0.7%)"></div><div class="seg c-runiq" style="width:1.426%" title="reads (unique): 2,262 tokens (1.4%)"></div><div class="seg c-output" style="width:0.837%" title="agent output: 1,327 tokens (0.8%)"></div><div class="seg c-task" style="width:75.575%" title="task + system: 119,824 tokens (75.6%)">task + system · 76%</div><div class="seg c-orient" style="width:3.091%" title="orientation: 4,901 tokens (3.1%)"></div><div class="seg c-runiq" style="width:7.522%" title="reads (unique): 11,927 tokens (7.5%)">reads (unique) · 8%</div><div class="seg c-output" style="width:2.403%" title="agent output: 3,809 tokens (2.4%)"></div></div>
+      <div class="row"><div class="seg c-task" style="width:5.713%" title="task + system: 18,908 tokens (5.7%)"></div><div class="seg c-orient" style="width:1.043%" title="orientation: 3,452 tokens (1.0%)"></div><div class="seg c-runiq" style="width:1.091%" title="reads (unique): 3,611 tokens (1.1%)"></div><div class="seg c-output" style="width:0.568%" title="agent output: 1,879 tokens (0.6%)"></div><div class="seg c-task" style="width:74.269%" title="task + system: 245,798 tokens (74.3%)">task + system · 74%</div><div class="seg c-orient" style="width:5.985%" title="orientation: 19,809 tokens (6.0%)"></div><div class="seg c-runiq" style="width:7.932%" title="reads (unique): 26,250 tokens (7.9%)">reads (unique) · 8%</div><div class="seg c-output" style="width:3.400%" title="agent output: 11,251 tokens (3.4%)"></div></div>
       <div class="legend"><span><i class="sw c-task"></i>task + system</span><span><i class="sw c-orient"></i>orientation</span><span><i class="sw c-runiq"></i>reads (unique)</span><span><i class="sw c-rdup"></i>reads (redundant)</span><span><i class="sw c-output"></i>agent output</span>
         <span><i class="sw fp"></i>first pass</span><span><i class="sw cy"></i>carry</span></div>
     </div><div class="card note">No byte-identical re-reads detected in this run — the waste here is <b>carry</b> (context re-sent every turn) and <b>orientation</b> (exploring to localize the bug). Both shrink when the agent needs fewer turns.</div><div class="foot">Totals exact (API usage fields); attribution proportional (char-estimate, normalized to the exact total).</div>

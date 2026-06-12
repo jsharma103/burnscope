@@ -1,18 +1,19 @@
 {
   "mode": "fixed",
-  "model": "claude-sonnet-4-6",
-  "session_id": "89960d16-e2bf-4206-959d-3c501678e816",
+  "model": "claude-haiku-4-5",
+  "session_id": "c9607160-6afe-4a12-a8c8-2b650d60e746",
   "pytest_passed": true,
-  "total_cost_usd": 0.0942189,
-  "num_turns": 6,
-  "result_num_turns": 9,
-  "duration_s": 99.9,
+  "escaped_to_source": false,
+  "total_cost_usd": 0.0602366,
+  "num_turns": 9,
+  "result_num_turns": 12,
+  "duration_s": 32.23,
   "usage_totals": {
-    "input_tokens": 99,
-    "output_tokens": 2302,
-    "cache_read_input_tokens": 84583,
-    "cache_creation_input_tokens": 5523
+    "input_tokens": 141,
+    "output_tokens": 2633,
+    "cache_read_input_tokens": 179856,
+    "cache_creation_input_tokens": 13796
   },
   "fixes": true,
-  "workdir": "/var/folders/n0/3wsqcd0d5rx20kfj7qxgf8y00000gp/T/burnscope_fixed_efg5_pf1/demo_repo"
+  "workdir": "/var/folders/n0/3wsqcd0d5rx20kfj7qxgf8y00000gp/T/burnscope_fixed_pkri8kmt/demo_repo"
 }

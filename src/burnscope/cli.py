@@ -12,7 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
-DEFAULT_MODEL = "claude-sonnet-4-6"  # NEVER the flagship as demo agent (PLAN frozen decision / App. D)
+DEFAULT_MODEL = "claude-haiku-4-5"  # S5(V2) calibration: sonnet too efficient; NEVER the flagship (App. D)
 
 
 def cmd_run(args: argparse.Namespace) -> int:
