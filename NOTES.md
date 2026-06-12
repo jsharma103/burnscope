@@ -71,3 +71,20 @@ Append-only-ish log per PLAN.md. Newest step at the bottom.
 - Deviation (minor, allowed): added `src/burnscope/demo.py` to host the `demo` command (the command
   is in-scope; this is just where its code lives, keeping cli.py thin). `run` chains analyze+render.
 - `[tool.pytest.ini_options] testpaths=["evals"]` so `uv run pytest` targets the eval suite.
+
+## S3 — demo_repo "orderly" ✓
+
+- **DEVIATION (plan anticipated it):** the plan's rounding-test constant `4.45 * 23` does NOT
+  reproduce the bug. `4.45*23 = 102.35000000000001` (float overshoot), so the discounted total is
+  `92.11500000000001`, which rounds UP to `92.12` regardless — bug vanishes. Per plan ("pick
+  another qty/price that yields a half-cent after discount; keep the assert structure") I
+  brute-forced and switched the rounding test to **`unit_price=33.75, qty=3`**:
+  subtotal `101.25` → 10% off → `91.125` (EXACTLY representable = 729/8) → buggy `round(91.125,2)`
+  rounds to even = `91.12`; correct half-up = `91.13`. Deterministic, no float fuzz.
+- Final test constants: no_discount `10.00×3 == 30.00` (passes w/ bugs); bulk `10.00×10 == 90.00`
+  (fails via bug1 boundary `>` vs `>=`); rounding `33.75×3 == 91.13` (fails via bug2 round vs half-up).
+- Verified matrix: both bugs → 2 fails; both fixed → 0; EITHER fix alone → 1 fail (both required).
+- Failure messages reference `order.total` (`100.0==90.0`, `91.12==91.13`), not the buggy lines —
+  forces exploration across models→orders→discounts→utils. db.py/auth.py are realistic distractors.
+- `demo_repo/conftest.py` inserts repo root on sys.path so `import orderly` works wherever pytest
+  runs (incl. the tmp copy the agent runs in). Bugs shipped in the committed repo (verified reverted).
