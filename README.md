@@ -138,3 +138,17 @@ uv sync          # installs claude-agent-sdk + pytest (stdlib otherwise)
 
 Auth uses a logged-in `claude` CLI or `ANTHROPIC_API_KEY`. Deps are deliberately minimal:
 `claude-agent-sdk`, `pytest`, and the Python standard library. Output is JSON + self-contained HTML.
+
+## Roadmap
+
+- **Installable Claude Code dedup hook (headline).** Package `hooks.py`'s `PreToolUse` dedup as a
+  one-command-install Claude Code hook so the byte-identical-read savings apply to **every daily
+  session**, not just the SDK runs burnscope profiles. Today the hook only fires inside burnscope's
+  own captured runs; making it a live hook delivers the savings continuously.
+- **Why it's roadmap and not tonight (a deliberate safety call, not an oversight).** Installing it
+  modifies the user's *global* `~/.claude/settings.json`, and the freshness guarantee — eval gate
+  **G1**, never serve stale bytes — must be re-validated as its own regression gate against real
+  edit→reread sequences before it touches anyone's live config. We won't ship something that edits
+  every user's settings until that gate is green.
+- Publish to a public GitHub repo so the `uvx --from git+…` one-liner works without a local checkout (not yet done).
+- A recommendations-driven auto-fix that applies the suggested fix and re-profiles (future work).

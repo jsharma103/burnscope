@@ -341,3 +341,13 @@ fixtures) — most of the remaining build costs no API budget.
   because carry is STRUCTURAL on this task; thresholds were NOT tuned to fake a cleaner "after".
 - report.png regenerated from report.html via headless Chrome (already installed) — now shows the
   recommendations block.
+
+## 2026-06-12 — docs: roadmap entry (no code) ✓
+
+- Roadmap documented in README: the natural next step is packaging `hooks.py`'s `PreToolUse` dedup
+  as a one-command-install Claude Code hook so byte-identical-read savings apply to every *daily*
+  session, not just burnscope-profiled SDK runs. **Deferred as a deliberate safety call** — it
+  modifies the user's global `~/.claude/settings.json` and the freshness guarantee (eval gate G1 —
+  never serve stale bytes) needs its own regression gate against real edit→reread sequences before
+  it touches anyone's live config. Two honest near-term items also noted (public GitHub repo for the
+  `uvx --from git+…` one-liner; recommendations-driven auto-fix). **No code written** — README + NOTES only.
