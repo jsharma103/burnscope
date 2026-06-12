@@ -110,3 +110,32 @@ Append-only-ish log per PLAN.md. Newest step at the bottom.
   the dedup hook only bites if a run has byte-identical re-reads. Watch for this in S5 calibration.
 - Tolerance added to `cmd_run`: chains analyze+render but swallows NotImplementedError until S6/S8,
   so `burnscope run` produces capture artifacts now and auto-completes the chain once they land.
+
+## S5 — Calibrate + golden baseline ✓
+
+- Three baseline runs (model claude-sonnet-4-6), all pytest GREEN:
+  | run   | turns | reads | distinct | reread groups | L0 input tok | cache_read% | cost  |
+  |-------|------:|------:|---------:|--------------:|-------------:|------------:|------:|
+  | smoke |    10 |     8 |        8 |             0 |      158,549 |       87.5% | $0.20 |
+  | cal1  |     6 |     5 |        5 |             0 |       91,262 |       93.0% | $0.10 |
+  | cal2  |     8 |     6 |        6 |             0 |      123,963 |       93.9% | $0.12 |
+- **Golden = smoke** (committed to out/golden/baseline/): meets criteria (10 turns ≥8, 8 reads ≥4),
+  biggest carry story, and turn-2 wrong-path exploration is a clean target for the repo-map fix.
+  cal1 is "too efficient" (6<8); cal2 qualifies but smaller. Variance is real (6–10 turns).
+- **⚠ FLAG FOR TOMORROW (S9/S10):** ZERO byte-identical re-reads in any run — sonnet reads each
+  file exactly once. Per PLAN S5 this is "acceptable; carry + orientation tell the story," and the
+  **repo-map fix is the hero here** (its lever is turn reduction: carry = prefix × turns; eliminating
+  wrong-path guessing should cut turns). BUT the **dedup hook may have nothing to cut on this task**.
+  Decision for tomorrow (don't re-litigate frozen #4): either (a) accept repo-map-as-hero and present
+  the hook as "fires when re-reads occur, eval-gated for freshness", or (b) add a 3rd bug in db.py
+  (Appendix C lever) to force more exploration/re-reads, then RE-CAPTURE both goldens (~$0.20).
+  Not changing the repo tonight — tonight's job was de-risking plumbing, which is done.
+- .gitignore fix: `out/` (dir) blocks recursion so negations fail; switched to `/out/*` +
+  `!/out/golden/` so scratch runs stay ignored while goldens commit.
+
+### Tonight's checkpoint (S0–S5) — DONE
+All risky SDK plumbing verified and working end-to-end: real agent runs, transcript parsing, the
+trace.jsonl contract, pytest ground truth, committed golden baseline. Spent ~$0.60 of API budget.
+Remaining for tomorrow: S6 analyze, S7 unit evals, S8 render, S9 fixes, S10–S12 fixed golden +
+compare + e2e gates, S13 README. analyze/render/hooks are pure code testable offline (synthetic
+fixtures) — most of the remaining build costs no API budget.

@@ -1,0 +1,18 @@
+{
+  "mode": "baseline",
+  "model": "claude-sonnet-4-6",
+  "session_id": "66be86ea-271d-4723-a969-38a2cdf6f8d5",
+  "pytest_passed": true,
+  "total_cost_usd": 0.20087760000000002,
+  "num_turns": 10,
+  "result_num_turns": 15,
+  "duration_s": 48.62,
+  "usage_totals": {
+    "input_tokens": 11,
+    "output_tokens": 2680,
+    "cache_read_input_tokens": 138792,
+    "cache_creation_input_tokens": 19746
+  },
+  "fixes": false,
+  "workdir": "/var/folders/n0/3wsqcd0d5rx20kfj7qxgf8y00000gp/T/burnscope_baseline_67jhv91n/demo_repo"
+}
