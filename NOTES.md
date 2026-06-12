@@ -227,3 +227,27 @@ fixtures) — most of the remaining build costs no API budget.
 - The SDK `sandbox` setting only confines Bash, not the Edit tool, and risks breaking pytest — so
   the snapshot/restore net is the robust choice. Keeping golden/fixed=fix2 (valid; the cwd-guidance
   is an immaterial prompt addition that only reduces future escapes).
+
+## S12 — E2E gates: G3 SAVINGS FAILED (honest distribution) ⚠ DECISION NEEDED
+
+- 3 trials, NO escapes (guard works), all pytest green both sides:
+  | trial | baseline tok | fixed tok | reduction | turns b→f |
+  |---|---:|---:|---:|:--:|
+  | 1 | 125,764 | 139,063 | **−10.6%** | 8→8 |
+  | 2 | 145,219 | 101,531 | +30.1% | 9→7 |
+  | 3 | 108,042 |  93,520 | +13.4% | 7→6 |
+- Gates: **G1 freshness PASS, G2 outcome PASS (3/3 both green), G3 savings FAIL (median 13.4% < 20%),
+  G4 render PASS.**
+- **Root cause:** the demo task is TOO EASY. The fix's real effect = a few saved turns, which is
+  SMALLER than run-to-run variance (baseline 7–10 turns, fixed 6–8). When the repo map saves turns
+  (trial 2) it's a big win; when baseline is already fast and fixed is unlucky (trial 1, 8→8) the
+  fixed run can cost MORE. The golden pair's −43% is the favorable tail, not the median.
+  (The repo map's own added carry is tiny — ~150 tok/turn — not the cause; it's agent noise.)
+- **Implication:** the honest claim on THIS task is "~13% median (−10% to +30%)", not "~40%". That
+  fails the plan's own G3 bar and isn't a credible before/after demo.
+- **The fix (Appendix C / frozen decision 4 lever): make the task harder so orientation genuinely
+  dominates** — a bigger demo_repo (more modules/distractors) so the baseline burns many turns
+  localizing and the repo map gives large, CONSISTENT savings (and likely triggers re-reads → the
+  dedup hook finally bites). Requires re-doing S3 (repo) → re-calibrate S5 → re-capture goldens S10
+  → re-run e2e S12 (~$3–5 API, ~1–2h). Alternative: diagnosis-only pivot (lead with the 88%-carry
+  baseline flamegraph; drop the hard savings claim). SURFACED TO JAY for the call.

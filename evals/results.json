@@ -1,0 +1,82 @@
+{
+  "summary": {
+    "gates": {
+      "G1_freshness": true,
+      "G2_outcome": true,
+      "G3_savings": false,
+      "G4_render": true
+    },
+    "passed": false,
+    "median_token_reduction_pct": 13.4,
+    "token_reduction_range": [
+      -10.6,
+      30.1
+    ],
+    "baseline_pass_count": 3,
+    "fixed_pass_count": 3,
+    "n_trials": 3
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "baseline": {
+        "tokens": 125764,
+        "cost": 0.1356464,
+        "turns": 8,
+        "pytest_passed": true
+      },
+      "fixed": {
+        "tokens": 139063,
+        "cost": 0.1560808,
+        "turns": 8,
+        "pytest_passed": true
+      },
+      "token_reduction_pct": -10.6,
+      "cost_reduction_pct": -15.1,
+      "freshness_ok": true,
+      "freshness_violations": [],
+      "render_ok": true
+    },
+    {
+      "trial": 2,
+      "baseline": {
+        "tokens": 145219,
+        "cost": 0.1292982,
+        "turns": 9,
+        "pytest_passed": true
+      },
+      "fixed": {
+        "tokens": 101531,
+        "cost": 0.0872415,
+        "turns": 7,
+        "pytest_passed": true
+      },
+      "token_reduction_pct": 30.1,
+      "cost_reduction_pct": 32.5,
+      "freshness_ok": true,
+      "freshness_violations": [],
+      "render_ok": true
+    },
+    {
+      "trial": 3,
+      "baseline": {
+        "tokens": 108042,
+        "cost": 0.104672,
+        "turns": 7,
+        "pytest_passed": true
+      },
+      "fixed": {
+        "tokens": 93520,
+        "cost": 0.09909520000000001,
+        "turns": 6,
+        "pytest_passed": true
+      },
+      "token_reduction_pct": 13.4,
+      "cost_reduction_pct": 5.3,
+      "freshness_ok": true,
+      "freshness_violations": [],
+      "render_ok": true
+    }
+  ],
+  "model": "claude-sonnet-4-6"
+}
