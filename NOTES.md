@@ -1,0 +1,43 @@
+# Burnscope — implementation notes (deviations, findings, decisions)
+
+Append-only-ish log per PLAN.md. Newest step at the bottom.
+
+---
+
+## S0 — Environment smoke test ✓
+
+- Env: `uv 0.11.14`, Python 3.10, `claude` CLI logged in. **No `ANTHROPIC_API_KEY`** — the
+  Agent SDK authenticates through the logged-in `claude` CLI it spawns. Works without a key.
+- SDK: `claude-agent-sdk` **v0.2.99**. Drive a run with `query(prompt=..., options=...)` (async
+  iterator). Unattended permission mode = `permission_mode="bypassPermissions"`.
+- `ResultMessage` fields (exact): `subtype, duration_ms, duration_api_ms, is_error, num_turns,
+  session_id, stop_reason, total_cost_usd, usage (dict), result (str), structured_output,
+  model_usage (dict), permission_denials (list), deferred_tool_use, errors, api_error_status, uuid`.
+- `result.usage` dict keys: `input_tokens, cache_creation_input_tokens, cache_read_input_tokens,
+  output_tokens, server_tool_use, service_tier, cache_creation{...}, iterations[...]`.
+- `num_turns` (ResultMessage) = count of API round-trips (was 2 in smoke), NOT the count of
+  `AssistantMessage` objects in the stream (was 3). See S1/turn-grouping below.
+
+## S1 — V1 (transcript) ✓ + key parsing rules
+
+- **Transcript location:** `~/.claude/projects/<sanitized-cwd>/<session_id>.jsonl`. The dir name
+  is the cwd with `/` and `_` both mapped to `-` (LOSSY — do not reconstruct it). Instead
+  **glob `~/.claude/projects/*/<session_id>.jsonl`** and match by the unique session_id (per plan).
+- Transcript line types seen: `queue-operation, user, attachment, ai-title, assistant,
+  last-prompt`. **Only parse `type in {assistant, user}` that carry a `message`.** Skip the rest.
+- Each entry has `cwd` and `isSidechain`. Skip entries where `isSidechain` is true.
+- assistant entry: `message.content` = list of blocks (`thinking | text | tool_use`); `tool_use`
+  has `id, name, input`. `message.usage` has `input_tokens, output_tokens,
+  cache_read_input_tokens, cache_creation_input_tokens` (+ cache_creation breakdown). ✓
+- user entry: `message.content` has `tool_result` blocks with `tool_use_id` + `content`. ✓
+- **TURN GROUPING (critical):** one API turn spans MULTIPLE assistant JSONL lines that share the
+  same `message.id` (e.g. a `thinking` line + a `tool_use` line). Lines sharing a `message.id`
+  carry the SAME usage. So: turn = unique `message.id` in order of first appearance; take usage
+  ONCE per message.id; union all content blocks across its lines. Verified: 3 assistant lines →
+  2 message.ids → num_turns=2. capture.py MUST dedupe by message.id or usage is double-counted.
+- **cwd isolation:** SDK respects `cwd` (transcript filed under tmp dir). BUT the agent can still
+  write to ABSOLUTE paths anywhere (smoke agent wrote `hello.txt` to $HOME from a context-free
+  prompt). For the real task it edits files it discovered inside the repo, so it stays in tmp;
+  copy-to-tmp protects demo_repo regardless. Known behavior, accepted.
+- Baseline caching: cache_read/cache_creation tokens are nonzero by default (SDK caches). Our
+  savings story is dedup + repo-map; we never claim "we enabled caching".

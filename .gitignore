@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Burnscope run outputs — everything under out/ is ephemeral EXCEPT committed goldens
+out/
+!out/golden/
+!out/golden/**
