@@ -169,3 +169,25 @@ fixtures) — most of the remaining build costs no API budget.
   no http refs, compare-self 0% delta. Golden baseline flame.html renders (5.8KB, offline).
 - TODO (S11/S13): eyeball the HTML in a browser during offline rehearsal — invariants pass but I
   haven't visually confirmed it reads well on a projector yet.
+
+## S9 — hooks.py + repomap.py ✓ (+ the re-reads decision RESOLVED)
+
+- Dedup hook: hashes CURRENT file bytes; byte-identical hit -> DENY (exact PLAN message); partial
+  reads + unreadable paths -> ALLOW, never recorded. State keyed on sha256(file_bytes). turn_approx
+  derived from transcript_path (count assistant msg.ids) with a call-counter fallback for unit tests.
+- repomap: ast walk -> 17-line map of demo_repo (tree + docstring1 + top-level def/class). Points
+  straight at discounts.bulk_discount and utils.round_currency. Prepended to the prompt on --fixes.
+- 5 hook evals green incl. FRESHNESS GATE G1 (case 2: modified file -> ALLOWED) and case 3
+  (revert-to-identical -> DENY again, hash-based not mtime). 17 evals total green.
+- **--fixes integration run: 7 turns (baseline 10), pytest GREEN, 108,535 tok = −31.5% vs baseline,
+  −15.3% cost.** Hook log: 3 clean first-reads of the pricing path (discounts/utils/orders), 0 denies.
+- **DECISION (resolves the S5 flag): repo-map is the hero; no 3rd bug added.** The repo map drives
+  the −31.5% by killing wrong-path exploration (baseline guessed `/Users/.../orderly/...` paths and
+  errored; fixed goes straight to the right files) and cutting turns 10->7 (less carry). The dedup
+  hook fires 0 denies on this task because sonnet reads each file once — proven CORRECT + SAFE by
+  the unit suite, presented as the freshness-gated companion fix, not the headline. This is honest
+  per PLAN S5 ("no natural re-reads is acceptable; carry + orientation tell the story") and frozen
+  decision 4 (never rig). Adding a 3rd bug wouldn't reliably induce byte-identical re-reads anyway.
+- Q&A line for Jay: "Did the hook fire? Not on this run — the agent didn't re-read. The hook is
+  freshness-gated (hashes current bytes) so it can never serve stale data; the repo map did the
+  heavy lifting here. On messier tasks the hook catches the re-reads — that's gate G1 in our evals."
