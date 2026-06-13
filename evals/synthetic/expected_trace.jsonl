@@ -1,0 +1,15 @@
+{"event": "meta", "mode": "imported", "model": "claude-sonnet-4-5-20250929", "task_sha12": "5668aa0c5844", "repo": "widget-shop"}
+{"event": "turn", "turn": 1, "usage": {"input_tokens": 1200, "output_tokens": 40, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 8000}, "out_chars": 88, "out_est_tokens": 22}
+{"event": "tool_call", "turn": 1, "id": "toolu_ls", "tool": "Bash", "args": {"command": "ls", "description": "List repo files"}}
+{"event": "tool_result", "turn": 1, "tool_use_id": "toolu_ls", "content_sha256": "cbf2357384492b1c63ac2635fdaf0a08e0d0e76d2c261777813297c51a5fc1be", "content_chars": 27, "est_tokens": 7}
+{"event": "turn", "turn": 2, "usage": {"input_tokens": 300, "output_tokens": 30, "cache_read_input_tokens": 8000, "cache_creation_input_tokens": 0}, "out_chars": 90, "out_est_tokens": 23}
+{"event": "tool_call", "turn": 2, "id": "toolu_read1", "tool": "Read", "args": {"file_path": "/tmp/demo/widget-shop/greet.py", "offset": null, "limit": null}}
+{"event": "tool_result", "turn": 2, "tool_use_id": "toolu_read1", "content_sha256": "09677841d25272ae0ebc88e1a137d8ca0fbad90b76ef56dc472bb7cbb4d8d4ed", "content_chars": 45, "est_tokens": 12}
+{"event": "turn", "turn": 3, "usage": {"input_tokens": 280, "output_tokens": 25, "cache_read_input_tokens": 8400, "cache_creation_input_tokens": 0}, "out_chars": 48, "out_est_tokens": 12}
+{"event": "tool_call", "turn": 3, "id": "toolu_read2", "tool": "Read", "args": {"file_path": "/tmp/demo/widget-shop/README.md", "offset": null, "limit": null}}
+{"event": "tool_result", "turn": 3, "tool_use_id": "toolu_read2", "content_sha256": "f7e3e743885b79ceb4d57f3ca055937e76dbd87c85d8471734036e36e04fe9d2", "content_chars": 74, "est_tokens": 19}
+{"event": "turn", "turn": 4, "usage": {"input_tokens": 260, "output_tokens": 50, "cache_read_input_tokens": 8700, "cache_creation_input_tokens": 0}, "out_chars": 87, "out_est_tokens": 22}
+{"event": "tool_call", "turn": 4, "id": "toolu_read3", "tool": "Read", "args": {"file_path": "/tmp/demo/widget-shop/greet.py", "offset": null, "limit": null}}
+{"event": "tool_result", "turn": 4, "tool_use_id": "toolu_read3", "content_sha256": "09677841d25272ae0ebc88e1a137d8ca0fbad90b76ef56dc472bb7cbb4d8d4ed", "content_chars": 45, "est_tokens": 12}
+{"event": "turn", "turn": 5, "usage": {"input_tokens": 240, "output_tokens": 60, "cache_read_input_tokens": 9000, "cache_creation_input_tokens": 0}, "out_chars": 76, "out_est_tokens": 19}
+{"event": "result", "total_cost_usd": null, "num_turns": 5, "pytest_passed": null, "duration_s": 12.0, "usage_totals": {"input_tokens": 2280, "output_tokens": 205, "cache_read_input_tokens": 34100, "cache_creation_input_tokens": 8000}}
